@@ -24,6 +24,47 @@ export default async function Home() {
   const chipsThisWeek = gw?.entries.filter((e) => e.chip) ?? [];
   const showDeadline = state.next && (!state.current || state.current.state !== "live");
 
+  if (!state.current) {
+    return (
+      <div className="space-y-8">
+        <section className="card p-5 sm:p-7">
+          <p className="font-display text-sm font-semibold text-gold-soft">{state.leagueName}</p>
+          <h1 className="mt-2 font-display text-3xl font-bold">موسم {state.season} على الأبواب</h1>
+          <p className="mt-2 text-soft">
+            {state.managers.length ? `${num(state.managers.length)} في الدوري حتى الآن. ` : ""}
+            الترتيب والنقاط تظهر هنا من أول جولة.
+          </p>
+          {state.next ? (
+            <div className="mt-5">
+              <p className="mb-2 text-sm text-mute">
+                آخر موعد لتشكيلة {gwLabel(state.next.id)}:{" "}
+                <LocalTime
+                  iso={state.next.deadline}
+                  options={{ weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }}
+                />
+              </p>
+              <Countdown to={state.next.deadline} />
+            </div>
+          ) : null}
+        </section>
+        <section>
+          <SectionTitle title="المشاركون" />
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {state.managers.map((m) => (
+              <li key={m.entry} className="card flex items-center gap-3 p-3">
+                <Avatar name={m.name} photo={m.photo} color={m.color} size="md" />
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{m.short}</span>
+                  <bdi className="block truncate text-xs text-mute">{m.teamName}</bdi>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       {/* Leader */}

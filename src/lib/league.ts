@@ -184,7 +184,7 @@ export const getLeagueState = cache(async (): Promise<LeagueState> => {
       nickname: member?.nickname ?? row.entry_name,
       color: member?.color ?? "#9aa5b8",
       photo: member?.photo ?? null,
-      rank: row.rank,
+      rank: row.rank || index + 1,
       lastRank: row.last_rank || null,
       movement: row.last_rank ? row.last_rank - row.rank : 0,
       total: row.total,

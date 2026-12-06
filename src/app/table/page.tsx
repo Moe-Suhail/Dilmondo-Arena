@@ -19,6 +19,15 @@ export default async function TablePage() {
   const totalBench = (m: (typeof ms)[number]) => m.history.reduce((s, h) => s + h.bench, 0);
   const season = state.current ? `بعد ${gwLabel(state.current.id)} من ${num(state.totalEvents)}` : "";
 
+  if (!state.current) {
+    return (
+      <div>
+        <PageTitle title={`ترتيب ${state.leagueName}`} />
+        <div className="card p-6 text-center text-sm text-soft">الترتيب يظهر هنا بعد انتهاء أول جولة من الموسم.</div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <PageTitle title={`ترتيب ${state.leagueName}`} sub={season} />

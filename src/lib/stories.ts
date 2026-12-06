@@ -8,6 +8,9 @@ export function headline(state: LeagueState): string {
   if (!second) return `${first.short} وحده في الدوري حتى الآن.`;
   const gap = first.total - second.total;
 
+  if (state.seasonEnded && gap === 0) {
+    return `انتهى الموسم و${first.short} و${second.short} متساويان في النقاط على القمة.`;
+  }
   if (state.seasonEnded) {
     return `${first.short} بطل ${state.leagueName} بفارق ${points(gap)} عن ${second.short}.`;
   }

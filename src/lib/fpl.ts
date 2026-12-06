@@ -9,7 +9,9 @@ import { unstable_cache } from "next/cache";
  */
 
 const BASE = "https://fantasy.premierleague.com/api";
-const DEV_DIR = process.env.FPL_DEV_DATA ? path.join(process.cwd(), "dev-data") : null;
+const DEV_DIR = process.env.FPL_DEV_DATA
+  ? path.join(process.cwd(), process.env.FPL_DEV_DATA === "1" ? "dev-data" : process.env.FPL_DEV_DATA)
+  : null;
 
 export class FplUnavailableError extends Error {}
 
@@ -186,7 +188,7 @@ export const getBootstrap = unstable_cache(
     }));
     return { events, teams, elements, totalPlayers: Number(raw.total_players) || 0 };
   },
-  ["fpl-bootstrap-v1"],
+  ["fpl-bootstrap-v1", DEV_DIR ?? "live"],
   { revalidate: 120 },
 );
 
@@ -242,7 +244,7 @@ export function getLive(eventId: number, settled: boolean): Promise<LivePoints> 
         for (const el of raw.elements) out[el.id] = { p: el.stats.total_points, m: el.stats.minutes };
         return out;
       },
-      ["fpl-live-v1", String(eventId), String(settled)],
+      ["fpl-live-v1", DEV_DIR ?? "live", String(eventId), String(settled)],
       { revalidate: settled ? 86400 : 60 },
     );
     liveCache.set(key, fn);
