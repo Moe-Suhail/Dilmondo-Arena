@@ -1,43 +1,40 @@
+import Image from "next/image";
+
 import { initials } from "@/lib/format";
 
-type AvatarProps = {
+const SIZES = { sm: 32, md: 40, lg: 56, xl: 88 } as const;
+
+export function Avatar({
+  name,
+  photo,
+  color,
+  size = "md",
+  ring = false,
+}: {
   name: string;
-  imageUrl?: string | null;
-  color?: string | null;
-  size?: "sm" | "md" | "lg" | "xl";
-};
-
-const sizes = {
-  sm: "h-10 w-10 text-sm",
-  md: "h-12 w-12 text-base",
-  lg: "h-16 w-16 text-xl",
-  xl: "h-24 w-24 text-3xl",
-};
-
-export function Avatar({ name, imageUrl, color = "#f5c542", size = "md" }: AvatarProps) {
+  photo?: string | null;
+  color: string;
+  size?: keyof typeof SIZES;
+  ring?: boolean;
+}) {
+  const px = SIZES[size];
   return (
-    <div
-      className={`${sizes[size]} shrink-0 overflow-hidden rounded-full border border-white/15 bg-slate-900 shadow-lg`}
-      aria-label={name}
+    <span
+      className="relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold text-night"
+      style={{
+        width: px,
+        height: px,
+        background: color,
+        fontSize: px * 0.36,
+        boxShadow: ring ? `0 0 0 2px var(--color-night), 0 0 0 4px ${color}` : undefined,
+      }}
+      aria-hidden="true"
     >
-      {imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={imageUrl}
-          alt=""
-          className="h-full w-full object-cover"
-          loading="lazy"
-        />
+      {photo ? (
+        <Image src={photo} alt="" fill sizes={`${px}px`} className="object-cover" />
       ) : (
-        <div
-          className="flex h-full w-full items-center justify-center font-bold text-slate-950"
-          style={{
-            background: `linear-gradient(135deg, ${color ?? "#f5c542"}, rgba(255,255,255,0.86))`,
-          }}
-        >
-          {initials(name)}
-        </div>
+        <span className="leading-none">{initials(name)}</span>
       )}
-    </div>
+    </span>
   );
 }

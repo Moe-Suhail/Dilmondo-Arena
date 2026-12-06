@@ -1,272 +1,229 @@
-import {
-  CalendarDays,
-  Crown,
-  Flame,
-  Gauge,
-  Medal,
-  PartyPopper,
-  ShieldAlert,
-  Sparkles,
-  Trophy,
-  Users,
-} from "lucide-react";
+import Link from "next/link";
+import { ChevronLeft, Crown } from "lucide-react";
 
 import { Avatar } from "@/components/Avatar";
-import { CountdownCard } from "@/components/CountdownCard";
-import { EmptyState } from "@/components/EmptyState";
-import { MetricCard } from "@/components/MetricCard";
-import { PublicNav } from "@/components/PublicNav";
+import { Countdown } from "@/components/Countdown";
+import { GwBadge } from "@/components/GwBadge";
+import { LocalTime } from "@/components/LocalTime";
+import { Movement } from "@/components/Movement";
 import { ShareButton } from "@/components/ShareButton";
-import { StandingsView } from "@/components/StandingsView";
-import { StatusBanner } from "@/components/StatusBanner";
-import { formatDateTime, formatGap, formatNumber } from "@/lib/format";
-import { getArenaState } from "@/lib/arena";
-import { NEXT_FANTASY_SEASON } from "@/lib/next-season";
+import { SectionTitle } from "@/components/ui";
+import { chipName, gwLabel, num } from "@/lib/format";
+import { getGameweek, getLeagueState } from "@/lib/league";
+import { gwHighlights, headline, whatsappText } from "@/lib/stories";
 
-export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const arena = await getArenaState();
-  const leader = arena.insights.leader;
-  const second = arena.standings[1] ?? null;
-  const seasonEnded = arena.seasonSummary.seasonEnded;
-  const leagueName = arena.settings.leagueName.replace("🏆", "").trim() || "Dilmondo 7th";
+  const state = await getLeagueState();
+  const gw = state.current ? await getGameweek(state, state.current.id) : null;
+  const [leader, second] = state.managers;
+  const highlights = gw ? gwHighlights(gw) : [];
+  const maxTotal = leader?.total ?? 1;
+  const minTotal = state.managers.at(-1)?.total ?? 0;
+  const span = Math.max(1, maxTotal - minTotal);
+  const chipsThisWeek = gw?.entries.filter((e) => e.chip) ?? [];
+  const showDeadline = state.next && (!state.current || state.current.state !== "live");
 
   return (
-    <main className="arena-shell min-h-screen">
-      <PublicNav />
-      <section
-        className="relative overflow-hidden border-b border-white/10 bg-cover bg-center"
-        style={{
-          backgroundImage:
-            "linear-gradient(90deg, rgba(5,7,18,0.78), rgba(5,7,18,0.48), rgba(5,7,18,0.2)), url('/images/arena-hero.png')",
-        }}
-      >
-        <div className="mx-auto grid max-w-7xl gap-7 px-4 py-8 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-14">
-          <div className="flex min-h-[420px] flex-col justify-center">
-            <p className="text-sm font-bold text-amber-200">ساحة Dilmondo</p>
-            <h1 className="hero-league-title mt-4 flex max-w-4xl flex-wrap items-center gap-3 font-black tracking-normal text-white">
-              <bdi dir="ltr">{leagueName}</bdi>
-              <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200/45 bg-amber-300/15 text-amber-100 shadow-lg shadow-amber-950/30 sm:h-16 sm:w-16">
-                <Trophy className="h-8 w-8 sm:h-9 sm:w-9" aria-hidden="true" />
-              </span>
-            </h1>
-            <p className="mt-5 max-w-3xl text-base leading-8 text-slate-200 sm:text-lg">
-              منتدى وصحيفة فكاهية لدوري العائلة في الفانتسي: نوثّق البطولات،
-              نرفع مستوى التحدي، ونترك أثراً مكتوباً يجعل الانسحاب في المواسم القادمة
-              قراراً يحتاج شجاعة أكثر من اختيار الكابتن.
-            </p>
-            {arena.announcement ? (
-              <p className="mt-6 max-w-xl rounded-lg border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-sm font-bold text-amber-100">
-                {arena.announcement.title}: {arena.announcement.body}
+    <div className="space-y-8">
+      {/* Leader */}
+      <section aria-labelledby="leader" className="card relative overflow-hidden p-5 sm:p-7">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full opacity-25 blur-3xl"
+          style={{ background: leader?.color ?? "var(--color-gold)" }}
+        />
+        <div className="relative flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-display font-semibold text-gold-soft">{state.leagueName}</span>
+          {state.current ? (
+            <>
+              <span className="text-mute">·</span>
+              <span className="text-soft">{gwLabel(state.current.id)}</span>
+              <GwBadge state={state.current.state} />
+            </>
+          ) : null}
+        </div>
+
+        {leader ? (
+          <div className="relative mt-5 flex items-center gap-4">
+            <Avatar name={leader.name} photo={leader.photo} color={leader.color} size="xl" ring />
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 text-sm font-medium text-gold">
+                <Crown className="h-4 w-4" aria-hidden="true" />
+                {state.seasonEnded ? "بطل الموسم" : "في الصدارة"}
               </p>
-            ) : null}
-            <div className="mt-7 flex flex-wrap gap-3">
-              {arena.dataAvailable ? <ShareButton text={arena.insights.whatsappSummary} /> : null}
+              <h1 id="leader" className="font-display text-3xl font-bold leading-tight sm:text-4xl">
+                {leader.short}
+              </h1>
+              <p className="truncate text-sm text-soft">
+                <bdi>{leader.teamName}</bdi>
+              </p>
+            </div>
+            <div className="ms-auto hidden text-left sm:block">
+              <div className="font-display text-5xl font-bold tnum">{num(leader.total)}</div>
+              <div className="text-sm text-mute">نقطة</div>
             </div>
           </div>
-
-          {leader ? (
-            <div
-              className={`glass-card relative self-end overflow-hidden rounded-lg p-5 ${
-                seasonEnded ? "champion-card" : ""
-              }`}
-            >
-              {seasonEnded ? (
-                <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-                  <span className="champion-confetti confetti-1" />
-                  <span className="champion-confetti confetti-2" />
-                  <span className="champion-confetti confetti-3" />
-                  <span className="champion-confetti confetti-4" />
-                  <span className="champion-balloon balloon-1" />
-                  <span className="champion-balloon balloon-2" />
-                </div>
-              ) : null}
-              <div className="relative z-10">
-                {seasonEnded ? (
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200/40 bg-amber-200/15 px-3 py-1 text-sm font-black text-amber-100">
-                  <Crown className="h-4 w-4" aria-hidden="true" />
-                  التتويج الرسمي للموسم
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                </div>
-              ) : null}
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex min-w-0 items-center gap-4">
-                  <Avatar
-                    name={leader.displayName}
-                    imageUrl={leader.profileImageUrl}
-                    color={leader.customColor}
-                    size="xl"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-amber-200">
-                      {seasonEnded ? "بطل الموسم الرسمي" : "مرشح البطولة الحالي"}
-                    </p>
-                    <h2 className="mobile-card-title mt-2 text-2xl font-black text-white sm:text-3xl">
-                      {leader.displayName}
-                    </h2>
-                    <p className="mt-1 text-sm leading-6 text-slate-300 sm:text-base">
-                      {leader.nickname} · {leader.fplTeamName}
-                    </p>
-                  </div>
-                </div>
-                {seasonEnded ? (
-                  <PartyPopper className="h-10 w-10 text-amber-100" aria-hidden="true" />
-                ) : (
-                  <Trophy className="h-10 w-10 text-amber-200" aria-hidden="true" />
-                )}
-              </div>
-              <p className="mt-6 text-base leading-8 text-slate-200 sm:text-lg">
-                {seasonEnded
-                  ? `اللقب حُسم رسمياً لصالح ${leader.nickname}. الأرقام النهائية لا تترك مساحة للاجتهاد: صدارة، فارق واضح، وموسم كامل انتهى على منصة واحدة. من أراد الاعتراض فليحضّر ما هو أقوى من جدول الترتيب.`
-                  : "معالي الأسطورة يتصدر المشهد... والبقية يحاولون فهم ما حدث."}
-              </p>
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="min-w-0 rounded-lg bg-white/[0.05] p-3">
-                  <p className="text-xs text-slate-400">الترتيب</p>
-                  <p className="mt-1 text-2xl font-black text-white">#{formatNumber(leader.rank)}</p>
-                </div>
-                <div className="min-w-0 rounded-lg bg-white/[0.05] p-3">
-                  <p className="text-xs text-slate-400">الإجمالي</p>
-                  <p className="mt-1 text-2xl font-black text-white">{formatNumber(leader.totalPoints)}</p>
-                </div>
-                <div className="min-w-0 rounded-lg bg-white/[0.05] p-3">
-                  <p className="text-xs text-slate-400">الجولة</p>
-                  <p className="mt-1 text-2xl font-black text-white">{formatNumber(leader.gwPoints)}</p>
-                </div>
-                <div className="min-w-0 rounded-lg bg-white/[0.05] p-3">
-                  <p className="text-xs text-slate-400">عن الثاني</p>
-                  <p className="mt-1 text-2xl font-black text-white">
-                    {second ? formatGap(leader.totalPoints - second.totalPoints) : "لا يوجد"}
-                  </p>
-                </div>
-              </div>
-              <p className="mt-5 text-sm text-slate-400">آخر تحديث: {formatDateTime(arena.lastSyncAt)}</p>
-              </div>
-            </div>
-          ) : (
-            <EmptyState />
-          )}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-        {arena.warning ? <StatusBanner tone="warning" title="تنبيه المزامنة" body={arena.warning} /> : null}
-        {arena.dataAvailable ? (
-          <StatusBanner
-            tone={seasonEnded ? "success" : "info"}
-            title={seasonEnded ? "الموسم انتهى" : "الموسم مستمر"}
-            body={
-              seasonEnded
-                ? `تم لعب ${formatNumber(arena.seasonSummary.finishedEvents)} من ${formatNumber(arena.seasonSummary.totalEvents)} جولة. الموسم أُغلق رسمياً، والجولات المتبقية ${formatNumber(arena.seasonSummary.remainingEvents)}.`
-                : `تم لعب ${formatNumber(arena.seasonSummary.finishedEvents)} من ${formatNumber(arena.seasonSummary.totalEvents)} جولة، والمتبقي ${formatNumber(arena.seasonSummary.remainingEvents)}.`
-            }
-          />
         ) : null}
-        <CountdownCard
-          deadline={NEXT_FANTASY_SEASON.startDate}
-          label={`العد التنازلي لبداية فانتزي ${NEXT_FANTASY_SEASON.seasonName}`}
-          emptyText={`بدأ موسم فانتزي ${NEXT_FANTASY_SEASON.seasonName}`}
-          dateText={NEXT_FANTASY_SEASON.startDateText}
-          description={`العداد مبني على موعد الجولة الافتتاحية الرسمي من ${NEXT_FANTASY_SEASON.sourceLabel}. موعد deadline الفانتزي الدقيق يُضبط بعد صدور fixtures الرسمية يوم ${NEXT_FANTASY_SEASON.fixturesReleaseDateText}.`}
-          sourceHref={NEXT_FANTASY_SEASON.sourceUrl}
-          sourceLabel={NEXT_FANTASY_SEASON.sourceLabel}
-        />
-        {!arena.dataAvailable ? (
-          <EmptyState />
-        ) : (
-          <>
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-              <MetricCard
-                label="أفضل نتيجة في الجولة"
-                value={`${arena.insights.bestGw?.gwPoints ?? "—"}`}
-                detail={arena.insights.bestGw?.nickname}
-                icon={Flame}
-              />
-              <MetricCard
-                label="أقل نتيجة في الجولة"
-                value={`${arena.insights.worstGw?.gwPoints ?? "—"}`}
-                detail={arena.insights.worstGw?.nickname}
-                icon={ShieldAlert}
-              />
-              <MetricCard
-                label="أقرب مطاردة"
-                value={arena.insights.closestChase ? formatGap(arena.insights.closestChase.gap) : "—"}
-                detail={
-                  arena.insights.closestChase
-                    ? `${arena.insights.closestChase.from.nickname} × ${arena.insights.closestChase.to.nickname}`
-                    : undefined
-                }
-                icon={Users}
-              />
-              <MetricCard
-                label="متوسط الجولة"
-                value={arena.insights.averageGw === null ? "—" : formatNumber(arena.insights.averageGw)}
-                detail={arena.latestEvent?.name}
-                icon={Gauge}
-              />
-              <MetricCard
-                label="الجولات المتبقية"
-                value={formatNumber(arena.seasonSummary.remainingEvents)}
-                detail={seasonEnded ? "الموسم انتهى" : `${formatNumber(arena.seasonSummary.finishedEvents)} / ${formatNumber(arena.seasonSummary.totalEvents)}`}
-                icon={CalendarDays}
-              />
-            </div>
 
-            <div className="grid gap-5 lg:grid-cols-[1fr_0.8fr]">
-              <div className="glass-card rounded-lg p-5">
-                <div className="flex items-center gap-3">
-                  <Medal className="h-5 w-5 text-amber-200" aria-hidden="true" />
-                <h2 className="text-xl font-black text-white sm:text-2xl">أقرب المنافسين</h2>
-                </div>
-                <div className="mt-5 grid gap-3">
-                  {arena.insights.closestCompetitors.map((row) => (
-                    <div key={row.managerId} className="flex items-center justify-between gap-3 rounded-lg bg-white/[0.04] p-3 sm:p-4">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <Avatar name={row.displayName} imageUrl={row.profileImageUrl} color={row.customColor} />
-                        <div className="min-w-0">
-                          <p className="truncate font-black text-white">{row.displayName}</p>
-                          <p className="truncate text-sm text-slate-400">{row.nickname}</p>
-                        </div>
-                      </div>
-                      <div className="shrink-0 text-left">
-                        <p className="font-black text-white">{formatNumber(row.totalPoints)}</p>
-                        <p className="text-sm text-amber-200">{formatGap(row.gapFromLeader)}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+        <p className="relative mt-5 max-w-xl text-[15px] leading-7 text-ink/90">{headline(state)}</p>
 
-              <div className="grid gap-5">
-                <div className="glass-card rounded-lg p-5">
-                  <p className="text-sm font-bold text-amber-200">تعليق الجولة</p>
-                  <p className="mt-3 text-lg font-black leading-8 text-white sm:text-xl sm:leading-9">{arena.insights.weeklyDrama}</p>
-                </div>
-                <CountdownCard
-                  deadline={arena.nextEvent?.deadlineTime}
-                  label={
-                    seasonEnded
-                      ? "حالة الموسم"
-                      : arena.nextEvent
-                        ? `العد التنازلي إلى ${arena.nextEvent.name}`
-                        : "العد التنازلي"
-                  }
-                  emptyText={seasonEnded ? "انتهى الموسم، لا توجد جولة قادمة حالياً" : undefined}
-                />
-              </div>
+        {leader ? (
+          <dl className="relative mt-5 grid grid-cols-3 gap-2 text-center sm:hidden">
+            <div className="rounded-2xl bg-night/50 py-2">
+              <dt className="text-xs text-mute">المجموع</dt>
+              <dd className="font-display text-xl font-semibold tnum">{num(leader.total)}</dd>
             </div>
-
-            <div>
-              <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <h2 className="text-2xl font-black text-white">الترتيب الحي</h2>
-                <p className="text-sm leading-6 text-slate-400">مصدر الأرقام: Fantasy Premier League</p>
-              </div>
-              <StandingsView inactiveMembers={arena.inactiveMembers} standings={arena.standings} />
+            <div className="rounded-2xl bg-night/50 py-2">
+              <dt className="text-xs text-mute">الجولة</dt>
+              <dd className="font-display text-xl font-semibold tnum">{num(leader.gwPoints)}</dd>
             </div>
-          </>
-        )}
+            <div className="rounded-2xl bg-night/50 py-2">
+              <dt className="text-xs text-mute">الفارق</dt>
+              <dd className="font-display text-xl font-semibold tnum">{second ? num(leader.total - second.total) : "–"}</dd>
+            </div>
+          </dl>
+        ) : null}
       </section>
-    </main>
+
+      {/* Table */}
+      <section aria-labelledby="table-title">
+        <SectionTitle title="الترتيب" href="/table" linkText="التفاصيل" />
+        <h2 id="table-title" className="sr-only">
+          الترتيب
+        </h2>
+        <ol className="card divide-y divide-line overflow-hidden">
+          {state.managers.map((m) => (
+            <li key={m.entry}>
+              <Link
+                href={`/managers/${m.slug}`}
+                className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-white/[0.03] sm:px-4"
+              >
+                <span className="w-5 text-center font-display text-base font-semibold tnum text-soft">{num(m.rank)}</span>
+                <Movement value={m.movement} />
+                <Avatar name={m.name} photo={m.photo} color={m.color} size="md" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{m.short}</span>
+                  <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/5">
+                    <span
+                      className="block h-full rounded-full"
+                      style={{
+                        width: `${12 + ((m.total - minTotal) / span) * 88}%`,
+                        background: m.color,
+                        opacity: 0.85,
+                      }}
+                    />
+                  </span>
+                </span>
+                <span className="w-12 text-center">
+                  <span className="block text-[11px] text-mute">الجولة</span>
+                  <span className="block font-medium tnum">{num(m.gwPoints)}</span>
+                </span>
+                <span className="w-16 text-left">
+                  <span className="block font-display text-lg font-semibold tnum">{num(m.total)}</span>
+                  <span className="block text-[11px] text-mute tnum">
+                    {m.gapToLeader ? `فارق ${num(m.gapToLeader)}` : "المتصدر"}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* This gameweek */}
+      {gw && gw.entries.length ? (
+        <section aria-labelledby="gw-title">
+          <SectionTitle
+            title={`${gwLabel(gw.event.id)} باختصار`}
+            href={`/gameweek/${gw.event.id}`}
+            linkText="تفاصيل الجولة"
+          />
+          <h2 id="gw-title" className="sr-only">
+            {gwLabel(gw.event.id)}
+          </h2>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {highlights.map((h) => (
+              <div key={h.key} className="card p-4">
+                <p className="text-xs text-mute">{h.label}</p>
+                <div className="mt-2 flex items-center gap-2">
+                  <Avatar name={h.manager.name} photo={h.manager.photo} color={h.manager.color} size="sm" />
+                  <span className="truncate font-semibold">{h.manager.short}</span>
+                </div>
+                <p className="mt-2 font-display text-3xl font-bold tnum">{h.value}</p>
+                <p className="truncate text-xs text-soft">
+                  <bdi>{h.note}</bdi>
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="card mt-3 p-4">
+            <h3 className="text-sm font-semibold text-soft">كباتن الجولة</h3>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {gw.entries.map((e) => (
+                <li key={e.manager.entry} className="flex items-center gap-2 text-sm">
+                  <Avatar name={e.manager.name} photo={e.manager.photo} color={e.manager.color} size="sm" />
+                  <span className="w-24 truncate">{e.manager.short}</span>
+                  <span className="min-w-0 flex-1 truncate text-soft">
+                    <bdi>{e.captain?.name ?? "–"}</bdi>
+                    {e.captain?.multiplier === 3 ? <span className="ms-1 text-gold">×٣</span> : null}
+                  </span>
+                  <span className="font-semibold tnum">{e.captain ? num(e.captain.scored) : ""}</span>
+                </li>
+              ))}
+            </ul>
+            {chipsThisWeek.length ? (
+              <p className="mt-4 border-t border-line pt-3 text-sm text-soft">
+                {chipsThisWeek.map((e, i) => (
+                  <span key={e.manager.entry}>
+                    {i ? "، " : ""}
+                    {e.manager.short} لعب <span className="text-gold-soft">{chipName(e.chip)}</span>
+                  </span>
+                ))}
+              </p>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {/* Next deadline */}
+      {showDeadline && state.next ? (
+        <section aria-labelledby="deadline" className="card p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 id="deadline" className="font-display text-lg font-semibold">
+                آخر موعد لتشكيلة {gwLabel(state.next.id)}
+              </h2>
+              <p className="text-sm text-mute">
+                <LocalTime
+                  iso={state.next.deadline}
+                  options={{ weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }}
+                />
+              </p>
+            </div>
+            <Link href="/fixtures" className="inline-flex shrink-0 items-center text-sm font-medium text-gold">
+              المباريات
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="mt-4">
+            <Countdown to={state.next.deadline} />
+          </div>
+        </section>
+      ) : null}
+
+      <section className="flex flex-col items-center gap-3 pt-2 text-center">
+        <ShareButton text={whatsappText(state, gw)} />
+        <p className="text-xs text-mute">
+          البيانات من موقع الفانتازي الرسمي وتتحدث كل دقيقة تقريباً.
+          {state.current?.state === "live" ? ` النقاط الحية قد تتغير بعد احتساب البونص والتبديلات التلقائية.` : ""}
+        </p>
+      </section>
+    </div>
   );
+}
+
+export function generateMetadata() {
+  return { title: { absolute: "ديلموندو · دوري العائلة في الفانتازي" } };
 }
