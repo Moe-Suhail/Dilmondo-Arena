@@ -1,42 +1,48 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import "@fontsource/ibm-plex-sans-arabic/400.css";
+import "@fontsource/ibm-plex-sans-arabic/500.css";
+import "@fontsource/ibm-plex-sans-arabic/600.css";
+import "@fontsource/ibm-plex-sans-arabic/700.css";
+import "@fontsource-variable/alexandria";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dilmondo-arena12.vercel.app";
+import { Reveal } from "@/components/Reveal";
+import { SiteNav } from "@/components/SiteNav";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dilmondo.moadil.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: "ساحة Dilmondo",
-    template: "%s | ساحة Dilmondo",
-  },
-  description:
-    "منتدى وصحيفة فكاهية لدوري العائلة في الفانتسي: توثيق للبطولات، رفع لمستوى التحدي، ومساحة تمنع الانسحاب من المرور بصمت.",
-  applicationName: "Dilmondo Arena",
-  icons: {
-    apple: [{ url: "/images/dilmondo-logo.png", type: "image/png" }],
-    icon: [{ url: "/images/dilmondo-logo.png", type: "image/png" }],
-    shortcut: [{ url: "/images/dilmondo-logo.png", type: "image/png" }],
-  },
+  title: { default: "ديلموندو", template: "%s · ديلموندو" },
+  description: "دوري العائلة في الفانتازي: الترتيب والجولات والكباتن لحظة بلحظة، وأرشيف أبطال ديلموندو.",
+  applicationName: "Dilmondo",
+  icons: { icon: "/images/logo-192.png", apple: "/images/logo-192.png" },
   openGraph: {
-    description:
-      "منتدى وصحيفة فكاهية لدوري العائلة في الفانتسي: توثيق للبطولات، رفع لمستوى التحدي، ومساحة تمنع الانسحاب من المرور بصمت.",
+    title: "ديلموندو",
+    description: "دوري العائلة في الفانتازي: الترتيب والجولات والكباتن لحظة بلحظة.",
     images: [{ url: "/images/dilmondo-logo.png", width: 512, height: 512 }],
-    locale: "ar_EG",
-    siteName: "Dilmondo Arena",
-    title: "ساحة Dilmondo",
+    locale: "ar",
+    siteName: "Dilmondo",
     type: "website",
-    url: siteUrl,
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#0c0720",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className="h-full antialiased">
-      <body className="min-h-full">{children}</body>
+    <html lang="ar" dir="rtl">
+      <body>
+        <div className="floodlights" aria-hidden="true" />
+        <SiteNav />
+        <Reveal />
+        <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-4 sm:px-6 md:pb-16">{children}</main>
+      </body>
     </html>
   );
 }
