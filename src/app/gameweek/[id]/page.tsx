@@ -5,9 +5,13 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { GwBadge } from "@/components/GwBadge";
 import { LocalTime } from "@/components/LocalTime";
+import { PlayerStrip } from "@/components/FamilyPlayers";
 import { Pitch } from "@/components/Pitch";
+import { SectionTitle } from "@/components/ui";
+import { differentials, familyOwnership } from "@/lib/insights";
 import { chipName, gwLabel, num, players } from "@/lib/format";
 import { getGameweek, getLeagueState } from "@/lib/league";
+import { gwLine } from "@/lib/stories";
 
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -118,9 +122,11 @@ export default async function GameweekPage({ params }: { params: Promise<{ id: s
                 <details className="group">
                   <summary className="flex cursor-pointer list-none items-center gap-3 p-3 sm:p-4 [&::-webkit-details-marker]:hidden">
                     <span className="w-5 text-center font-display font-semibold text-soft tnum">{num(e.rankInGw)}</span>
-                    <Avatar name={e.manager.name} photo={e.manager.photo} color={e.manager.color} size="md" />
+                    <Avatar name={e.manager.name} team={e.manager.teamName} photo={e.manager.photo} color={e.manager.color} size="md" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{e.manager.short}</span>
+                      <span className="block truncate font-semibold">
+                        {e.manager.short} <bdi className="text-xs font-normal text-mute">{e.manager.teamName}</bdi>
+                      </span>
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-mute">
                         {e.captain ? (
                           <span>
@@ -132,6 +138,7 @@ export default async function GameweekPage({ params }: { params: Promise<{ id: s
                         {e.cost ? <span className="chip bg-down/15 text-[#ff9aa6]">خصم {num(e.cost)}</span> : null}
                         {live && e.yetToPlay ? <span>بقي {players(e.yetToPlay)}</span> : null}
                       </span>
+                      {gwLine(e, gw) ? <span className="mt-1 block text-[13px] leading-5 text-gold-soft/90">{gwLine(e, gw)}</span> : null}
                     </span>
                     <span className="text-left">
                       <span className="block font-display text-2xl font-bold tnum">{num(e.net)}</span>
@@ -158,6 +165,23 @@ export default async function GameweekPage({ params }: { params: Promise<{ id: s
               </li>
             ))}
           </ol>
+
+          {gw.entries.some((e) => e.picks.length) ? (
+            <>
+              <section className="mt-9">
+                <SectionTitle title="الأكثر امتلاكاً في العائلة" sub="أساسي عند أكثر من واحد هذه الجولة" />
+                <PlayerStrip
+                  items={familyOwnership(gw).filter((o) => o.owners.length > 1).slice(0, 12)}
+                  live={live}
+                  emptyText="ولا لاعب مشترك بين اثنين هذه الجولة."
+                />
+              </section>
+              <section className="mt-8">
+                <SectionTitle title="ينفرد به واحد" sub="لاعبين ما عندهم إلا شخص واحد، وهم اللي يقلبون الجولة" />
+                <PlayerStrip items={differentials(gw).slice(0, 12)} live={live} emptyText="كل الأساسيين مشتركين هذه الجولة." />
+              </section>
+            </>
+          ) : null}
         </>
       )}
     </div>

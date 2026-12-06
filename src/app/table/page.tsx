@@ -6,6 +6,7 @@ import { RankChart } from "@/components/RankChart";
 import { PageTitle, SectionTitle } from "@/components/ui";
 import { chipName, gwLabel, num } from "@/lib/format";
 import { getLeagueState } from "@/lib/league";
+import { roastTag } from "@/lib/stories";
 
 export const metadata = { title: "الترتيب" };
 
@@ -56,10 +57,11 @@ export default async function TablePage() {
                   </td>
                   <td className="py-3">
                     <Link href={`/managers/${m.slug}`} className="flex items-center gap-2.5">
-                      <Avatar name={m.name} photo={m.photo} color={m.color} size="sm" />
+                      <Avatar name={m.name} team={m.teamName} photo={m.photo} color={m.color} size="sm" />
                       <span className="min-w-0">
                         <span className="block truncate font-semibold">{m.short}</span>
                         <bdi className="block truncate text-xs text-mute">{m.teamName}</bdi>
+                        <span className="chip mt-1 bg-white/[0.06] text-[11px] text-gold-soft">{roastTag(m, state.managers)}</span>
                       </span>
                     </Link>
                   </td>
@@ -106,7 +108,7 @@ export default async function TablePage() {
             return (
               <li key={m.entry} className="card p-4">
                 <div className="flex items-center gap-2.5">
-                  <Avatar name={m.name} photo={m.photo} color={m.color} size="sm" />
+                  <Avatar name={m.name} team={m.teamName} photo={m.photo} color={m.color} size="sm" />
                   <Link href={`/managers/${m.slug}`} className="font-semibold">
                     {m.short}
                   </Link>

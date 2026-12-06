@@ -1,33 +1,70 @@
 import Link from "next/link";
-import { ChevronLeft, Crown } from "lucide-react";
+import { ChevronLeft, Crown, Flame } from "lucide-react";
 
+import { Badge, PlayerPhoto } from "@/components/Art";
 import { Avatar } from "@/components/Avatar";
 import { Countdown } from "@/components/Countdown";
+import { CountUp } from "@/components/CountUp";
 import { GwBadge } from "@/components/GwBadge";
 import { LocalTime } from "@/components/LocalTime";
 import { Movement } from "@/components/Movement";
 import { ShareButton } from "@/components/ShareButton";
 import { SectionTitle } from "@/components/ui";
-import { chipName, gwLabel, num } from "@/lib/format";
-import { getGameweek, getLeagueState } from "@/lib/league";
-import { gwHighlights, headline, whatsappText } from "@/lib/stories";
+import { chipName, gwLabel, num, teamAr } from "@/lib/format";
+import { captaincy, form } from "@/lib/insights";
+import { getGameweek, getLeagueState, type LeagueState } from "@/lib/league";
+import { gwHighlights, headline, roastTag, whatsappText } from "@/lib/stories";
 
+function vars(i: number) {
+  return { "--i": i } as React.CSSProperties;
+}
+
+function Ticker({ state, eventId }: { state: LeagueState; eventId: number }) {
+  const teams = new Map(state.bootstrap.teams.map((t) => [t.id, t]));
+  const list = state.fixtures
+    .filter((f) => f.event === eventId)
+    .sort((a, b) => (a.kickoff_time ?? "").localeCompare(b.kickoff_time ?? ""));
+  if (!list.length) return null;
+  const item = (f: (typeof list)[number], k: string) => {
+    const h = teams.get(f.team_h);
+    const a = teams.get(f.team_a);
+    const started = Boolean(f.started);
+    const live = started && !(f.finished || f.finished_provisional);
+    return (
+      <li key={k} className="flex shrink-0 items-center gap-2 rounded-full bg-white/[0.06] py-1.5 pe-2 ps-3 text-sm">
+        <Badge code={h?.code ?? 0} short={h?.short_name ?? ""} size={22} />
+        <span className="font-medium">{h?.short_name}</span>
+        <span className={`rounded-full px-2 font-display text-xs font-semibold tnum ${live ? "bg-live text-white" : "bg-night/70"}`}>
+          {started ? (
+            `${num(f.team_h_score ?? 0)} - ${num(f.team_a_score ?? 0)}`
+          ) : f.kickoff_time ? (
+            <LocalTime iso={f.kickoff_time} options={{ weekday: "short", hour: "numeric", minute: "2-digit" }} />
+          ) : (
+            "–"
+          )}
+        </span>
+        <span className="font-medium">{a?.short_name}</span>
+        <Badge code={a?.code ?? 0} short={a?.short_name ?? ""} size={22} />
+      </li>
+    );
+  };
+  return (
+    <Link href={`/fixtures/${eventId}`} className="ticker block overflow-hidden" aria-label={`مباريات ${gwLabel(eventId)}`}>
+      <ul className="ticker-track gap-2 py-1" dir="ltr">
+        {list.map((f) => item(f, `a${f.id}`))}
+        {list.map((f) => item(f, `b${f.id}`))}
+      </ul>
+    </Link>
+  );
+}
 
 export default async function Home() {
   const state = await getLeagueState();
-  const gw = state.current ? await getGameweek(state, state.current.id) : null;
-  const [leader, second] = state.managers;
-  const highlights = gw ? gwHighlights(gw) : [];
-  const maxTotal = leader?.total ?? 1;
-  const minTotal = state.managers.at(-1)?.total ?? 0;
-  const span = Math.max(1, maxTotal - minTotal);
-  const chipsThisWeek = gw?.entries.filter((e) => e.chip) ?? [];
-  const showDeadline = state.next && (!state.current || state.current.state !== "live");
 
   if (!state.current) {
     return (
       <div className="space-y-8">
-        <section className="card p-5 sm:p-7">
+        <section className="card rise p-5 sm:p-7">
           <p className="font-display text-sm font-semibold text-gold-soft">{state.leagueName}</p>
           <h1 className="mt-2 font-display text-3xl font-bold">موسم {state.season} على الأبواب</h1>
           <p className="mt-2 text-soft">
@@ -50,9 +87,9 @@ export default async function Home() {
         <section>
           <SectionTitle title="المشاركون" />
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {state.managers.map((m) => (
-              <li key={m.entry} className="card flex items-center gap-3 p-3">
-                <Avatar name={m.name} photo={m.photo} color={m.color} size="md" />
+            {state.managers.map((m, i) => (
+              <li key={m.entry} className="card rise flex items-center gap-3 p-3" style={vars(i)}>
+                <Avatar name={m.name} team={m.teamName} photo={m.photo} color={m.color} size="md" />
                 <span className="min-w-0">
                   <span className="block truncate font-semibold">{m.short}</span>
                   <bdi className="block truncate text-xs text-mute">{m.teamName}</bdi>
@@ -65,171 +102,277 @@ export default async function Home() {
     );
   }
 
+  const gw = await getGameweek(state, state.current.id);
+  const [leader, second] = state.managers;
+  const leaderEntry = gw?.entries.find((e) => e.manager.entry === leader?.entry);
+  const highlights = gw ? gwHighlights(gw) : [];
+  const caps = gw ? captaincy(gw) : [];
+  const hot = form(state, 3);
+  const maxTotal = leader?.total ?? 1;
+  const minTotal = state.managers.at(-1)?.total ?? 0;
+  const floor = Math.max(0, minTotal - Math.max(20, (maxTotal - minTotal) * 0.35));
+  const chipsThisWeek = gw?.entries.filter((e) => e.chip) ?? [];
+  const live = state.current.state === "live";
+  const tickerEvent = live || !state.next ? state.current.id : state.next.id;
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-9">
       {/* Leader */}
-      <section aria-labelledby="leader" className="card relative overflow-hidden p-5 sm:p-7">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full opacity-25 blur-3xl"
-          style={{ background: leader?.color ?? "var(--color-gold)" }}
-        />
-        <div className="relative flex flex-wrap items-center gap-2 text-sm">
-          <span className="font-display font-semibold text-gold-soft">{state.leagueName}</span>
-          {state.current ? (
-            <>
+      {leader ? (
+        <section aria-labelledby="leader" className="card rise relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background: `radial-gradient(120% 90% at 100% 0%, ${leader.color}40, transparent 55%), radial-gradient(80% 80% at 0% 100%, rgb(0 255 135 / 0.12), transparent 60%)`,
+            }}
+          />
+          {leaderEntry?.captain ? (
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-2 left-0 h-[78%] opacity-90 sm:left-6 sm:h-[88%]">
+              <PlayerPhoto
+                code={leaderEntry.captain.code}
+                eager
+                className="h-full w-auto object-contain [mask-image:linear-gradient(to_top,transparent,black_35%)]"
+              />
+            </div>
+          ) : null}
+
+          <div className="relative p-5 sm:p-8">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-display font-semibold text-gold-soft">{state.leagueName}</span>
               <span className="text-mute">·</span>
               <span className="text-soft">{gwLabel(state.current.id)}</span>
               <GwBadge state={state.current.state} />
-            </>
-          ) : null}
-        </div>
-
-        {leader ? (
-          <div className="relative mt-5 flex items-center gap-4">
-            <Avatar name={leader.name} photo={leader.photo} color={leader.color} size="xl" ring />
-            <div className="min-w-0">
-              <p className="flex items-center gap-1.5 text-sm font-medium text-gold">
-                <Crown className="h-4 w-4" aria-hidden="true" />
-                {state.seasonEnded ? "بطل الموسم" : "في الصدارة"}
-              </p>
-              <h1 id="leader" className="font-display text-3xl font-bold leading-tight sm:text-4xl">
-                {leader.short}
-              </h1>
-              <p className="truncate text-sm text-soft">
-                <bdi>{leader.teamName}</bdi>
-              </p>
             </div>
-            <div className="ms-auto hidden text-left sm:block">
-              <div className="font-display text-5xl font-bold tnum">{num(leader.total)}</div>
-              <div className="text-sm text-mute">نقطة</div>
+
+            <div className="mt-6 flex items-center gap-4">
+              <span className="sheen rounded-full">
+                <Avatar name={leader.name} team={leader.teamName} photo={leader.photo} color={leader.color} size="xl" ring />
+              </span>
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-gold">
+                  <Crown className="h-4 w-4" aria-hidden="true" />
+                  {state.seasonEnded ? "بطل الموسم" : "في الصدارة"}
+                </p>
+                <h1 id="leader" className="font-display text-4xl font-extrabold leading-tight sm:text-5xl">
+                  {leader.short}
+                </h1>
+                <bdi className="block truncate text-sm text-soft">{leader.teamName}</bdi>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-end gap-3">
+              <CountUp
+                value={leader.total}
+                className="font-display text-6xl font-extrabold leading-none tnum text-gradient-gold sm:text-7xl"
+              />
+              <span className="pb-2 text-sm text-soft">نقطة</span>
+            </div>
+
+            <p className="mt-4 max-w-[17rem] text-[15px] leading-7 text-ink/90 sm:max-w-md">{headline(state)}</p>
+
+            <div className="mt-5 flex max-w-[18rem] flex-wrap gap-2 text-sm sm:max-w-none">
+              <span className="chip h-8 bg-white/10 px-3 text-ink">
+                الجولة <span className="font-display tnum">{num(leader.gwPoints)}</span>
+              </span>
+              {second ? (
+                <span className="chip h-8 bg-lime/15 px-3 text-lime">
+                  متقدم بـ<span className="font-display tnum">{num(leader.total - second.total)}</span>
+                </span>
+              ) : null}
+              {leaderEntry?.captain ? (
+                <span className="chip h-8 bg-white/10 px-3 text-ink">
+                  كابتنه <bdi>{leaderEntry.captain.name}</bdi>
+                </span>
+              ) : null}
             </div>
           </div>
-        ) : null}
+        </section>
+      ) : null}
 
-        <p className="relative mt-5 max-w-xl text-[15px] leading-7 text-ink/90">{headline(state)}</p>
+      <Ticker state={state} eventId={tickerEvent} />
 
-        {leader ? (
-          <dl className="relative mt-5 grid grid-cols-3 gap-2 text-center sm:hidden">
-            <div className="rounded-2xl bg-night/50 py-2">
-              <dt className="text-xs text-mute">المجموع</dt>
-              <dd className="font-display text-xl font-semibold tnum">{num(leader.total)}</dd>
-            </div>
-            <div className="rounded-2xl bg-night/50 py-2">
-              <dt className="text-xs text-mute">الجولة</dt>
-              <dd className="font-display text-xl font-semibold tnum">{num(leader.gwPoints)}</dd>
-            </div>
-            <div className="rounded-2xl bg-night/50 py-2">
-              <dt className="text-xs text-mute">الفارق</dt>
-              <dd className="font-display text-xl font-semibold tnum">{second ? num(leader.total - second.total) : "–"}</dd>
-            </div>
-          </dl>
-        ) : null}
-      </section>
-
-      {/* Table */}
-      <section aria-labelledby="table-title">
-        <SectionTitle title="الترتيب" href="/table" linkText="التفاصيل" />
-        <h2 id="table-title" className="sr-only">
-          الترتيب
+      {/* The race */}
+      <section aria-labelledby="race">
+        <SectionTitle title="سباق الصدارة" href="/table" linkText="الجدول الكامل" />
+        <h2 id="race" className="sr-only">
+          سباق الصدارة
         </h2>
-        <ol className="card divide-y divide-line overflow-hidden">
-          {state.managers.map((m) => (
-            <li key={m.entry}>
-              <Link
-                href={`/managers/${m.slug}`}
-                className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-white/[0.03] sm:px-4"
-              >
-                <span className="w-5 text-center font-display text-base font-semibold tnum text-soft">{num(m.rank)}</span>
-                <Movement value={m.movement} />
-                <Avatar name={m.name} photo={m.photo} color={m.color} size="md" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{m.short}</span>
-                  <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/5">
-                    <span
-                      className="block h-full rounded-full"
-                      style={{
-                        width: `${12 + ((m.total - minTotal) / span) * 88}%`,
-                        background: m.color,
-                        opacity: 0.85,
-                      }}
+        <ol className="card space-y-1 p-3 sm:p-4">
+          {state.managers.map((m, i) => {
+            const pct = 8 + ((m.total - floor) / Math.max(1, maxTotal - floor)) * 92;
+            return (
+              <li key={m.entry} className="rise" style={vars(i)}>
+                <Link href={`/managers/${m.slug}`} className="block rounded-2xl px-1 py-2 transition-colors hover:bg-white/[0.04]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-5 text-center font-display text-sm font-bold text-soft tnum">{num(m.rank)}</span>
+                    <Movement value={m.movement} />
+                    <span className="min-w-0 flex-1 leading-tight">
+                      <span className="flex items-center gap-1.5">
+                        <span className="truncate font-semibold">{m.short}</span>
+                        <span className="chip shrink-0 bg-white/[0.06] px-1.5 py-0 text-[10px] text-gold-soft">{roastTag(m, state.managers)}</span>
+                      </span>
+                      <bdi className="block truncate text-[11px] text-mute">{m.teamName}</bdi>
+                    </span>
+                    <span className="text-xs text-mute tnum">
+                      {m.gapToLeader ? `بفارق ${num(m.gapToLeader)}` : <span className="text-gold">القمة</span>}
+                    </span>
+                    <span className="w-12 text-left font-display text-lg font-bold tnum">{num(m.total)}</span>
+                  </div>
+                  <div className="relative ms-[3.6rem] me-4 mt-1.5 h-8">
+                    <div className="absolute inset-y-[14px] start-0 end-0 rounded-full bg-white/[0.06]" />
+                    <div
+                      className="grow-x absolute inset-y-[13px] start-0 rounded-full"
+                      style={{ ...vars(i), width: `${pct}%`, background: `linear-gradient(270deg, ${m.color}33, ${m.color})` }}
                     />
-                  </span>
-                </span>
-                <span className="w-12 text-center">
-                  <span className="block text-[11px] text-mute">الجولة</span>
-                  <span className="block font-medium tnum">{num(m.gwPoints)}</span>
-                </span>
-                <span className="w-16 text-left">
-                  <span className="block font-display text-lg font-semibold tnum">{num(m.total)}</span>
-                  <span className="block text-[11px] text-mute tnum">
-                    {m.gapToLeader ? `فارق ${num(m.gapToLeader)}` : "المتصدر"}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
+                    <span className="pop absolute top-0" style={{ ...vars(i), insetInlineStart: `calc(${pct}% - 16px)` }}>
+                      <Avatar name={m.name} team={m.teamName} photo={m.photo} color={m.color} size="sm" />
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ol>
       </section>
 
       {/* This gameweek */}
       {gw && gw.entries.length ? (
         <section aria-labelledby="gw-title">
-          <SectionTitle
-            title={`${gwLabel(gw.event.id)} باختصار`}
-            href={`/gameweek/${gw.event.id}`}
-            linkText="تفاصيل الجولة"
-          />
+          <SectionTitle title={`${gwLabel(gw.event.id)} في لقطات`} href={`/gameweek/${gw.event.id}`} linkText="تفاصيل الجولة" />
           <h2 id="gw-title" className="sr-only">
             {gwLabel(gw.event.id)}
           </h2>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {highlights.map((h) => (
-              <div key={h.key} className="card p-4">
-                <p className="text-xs text-mute">{h.label}</p>
-                <div className="mt-2 flex items-center gap-2">
-                  <Avatar name={h.manager.name} photo={h.manager.photo} color={h.manager.color} size="sm" />
-                  <span className="truncate font-semibold">{h.manager.short}</span>
+
+          <div className="grid gap-3 lg:grid-cols-[1.1fr_1.9fr]">
+            {gw.topPlayer ? (
+              <div className="card rise relative min-h-56 overflow-hidden p-4">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0"
+                  style={{ background: "radial-gradient(90% 70% at 20% 100%, rgb(4 245 255 / 0.22), transparent 70%)" }}
+                />
+                <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 h-[92%]">
+                  <PlayerPhoto code={gw.topPlayer.code} className="h-full w-auto object-contain" />
                 </div>
-                <p className="mt-2 font-display text-3xl font-bold tnum">{h.value}</p>
-                <p className="truncate text-xs text-soft">
-                  <bdi>{h.note}</bdi>
-                </p>
+                <div className="relative ms-0 w-1/2">
+                  <p className="text-xs text-cyan">نجم الجولة في الدوري الإنجليزي</p>
+                  <p className="mt-1 font-display text-xl font-bold">
+                    <bdi>{gw.topPlayer.name}</bdi>
+                  </p>
+                  <p className="flex items-center gap-1.5 text-xs text-soft">
+                    <Badge code={gw.topPlayer.teamCode} short={gw.topPlayer.team} size={18} />
+                    {teamAr(gw.topPlayer.team)}
+                  </p>
+                  <p className="mt-3 font-display text-5xl font-extrabold text-cyan tnum">{num(gw.topPlayer.points)}</p>
+                  <p className="text-xs text-mute">نقطة</p>
+                </div>
               </div>
-            ))}
+            ) : null}
+
+            <div className="grid grid-cols-2 gap-3">
+              {highlights.map((h, i) => (
+                <div key={h.key} className="card rise p-4" style={vars(i + 1)}>
+                  <p className="text-xs text-mute">{h.label}</p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <Avatar name={h.manager.name} team={h.manager.teamName} photo={h.manager.photo} color={h.manager.color} size="sm" />
+                    <span className="truncate font-semibold">{h.manager.short}</span>
+                  </div>
+                  <p
+                    className={`mt-2 font-display text-3xl font-extrabold tnum ${
+                      h.key === "best" || h.key === "captain" ? "text-lime" : h.key === "worst" ? "text-pink" : "text-cyan"
+                    }`}
+                  >
+                    {h.value}
+                  </p>
+                  <p className="truncate text-xs text-soft">
+                    <bdi>{h.note}</bdi>
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="card mt-3 p-4">
-            <h3 className="text-sm font-semibold text-soft">كباتن الجولة</h3>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-              {gw.entries.map((e) => (
-                <li key={e.manager.entry} className="flex items-center gap-2 text-sm">
-                  <Avatar name={e.manager.name} photo={e.manager.photo} color={e.manager.color} size="sm" />
-                  <span className="w-24 truncate">{e.manager.short}</span>
-                  <span className="min-w-0 flex-1 truncate text-soft">
-                    <bdi>{e.captain?.name ?? "–"}</bdi>
-                    {e.captain?.multiplier === 3 ? <span className="ms-1 text-gold">×٣</span> : null}
-                  </span>
-                  <span className="font-semibold tnum">{e.captain ? num(e.captain.scored) : ""}</span>
-                </li>
-              ))}
-            </ul>
-            {chipsThisWeek.length ? (
-              <p className="mt-4 border-t border-line pt-3 text-sm text-soft">
-                {chipsThisWeek.map((e, i) => (
-                  <span key={e.manager.entry}>
-                    {i ? "، " : ""}
-                    {e.manager.short} لعب <span className="text-gold-soft">{chipName(e.chip)}</span>
-                  </span>
+          {caps.length ? (
+            <div className="card mt-3 p-4">
+              <h3 className="text-sm font-semibold text-soft">على مين راهنوا بالكابتن</h3>
+              <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {caps.map((c, i) => (
+                  <li key={c.player.id} className="rise relative min-h-32 overflow-hidden rounded-2xl bg-night/60 p-3" style={vars(i)}>
+                    <div aria-hidden="true" className="pointer-events-none absolute -bottom-1 left-0 h-24 opacity-90">
+                      <PlayerPhoto code={c.player.code} className="h-full w-auto object-contain" />
+                    </div>
+                    <div className="relative w-[60%]">
+                      <p className="truncate font-semibold">
+                        <bdi>{c.player.name}</bdi>
+                      </p>
+                      <p className="font-display text-2xl font-bold tnum text-gold">
+                        {live && !c.player.played ? "–" : num(c.player.scored)}
+                      </p>
+                      <div className="mt-1 flex -space-x-2 space-x-reverse">
+                        {c.managers.map((m) => (
+                          <span key={m.entry} title={m.short}>
+                            <Avatar name={m.name} team={m.teamName} photo={m.photo} color={m.color} size="sm" ring />
+                          </span>
+                        ))}
+                      </div>
+                      <p className="mt-1 truncate text-[11px] text-mute">{c.managers.map((m) => m.short).join("، ")}</p>
+                    </div>
+                  </li>
                 ))}
-              </p>
-            ) : null}
-          </div>
+              </ul>
+              {chipsThisWeek.length ? (
+                <p className="mt-4 border-t border-line pt-3 text-sm text-soft">
+                  {chipsThisWeek.map((e, i) => (
+                    <span key={e.manager.entry}>
+                      {i ? "، " : ""}
+                      {e.manager.short} لعب <span className="text-gold-soft">{chipName(e.chip)}</span>
+                    </span>
+                  ))}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {/* Form */}
+      {state.current.id >= 3 ? (
+        <section aria-labelledby="form">
+          <SectionTitle title="الأسخن في آخر ٣ جولات" />
+          <h2 id="form" className="sr-only">
+            الفورمة
+          </h2>
+          <ol className="scroll-x -mx-4 flex gap-3 px-4 pb-1">
+            {hot.map((f, i) => (
+              <li key={f.manager.entry} className="card rise w-40 shrink-0 p-3.5" style={vars(i)}>
+                <div className="flex items-center justify-between">
+                  <Avatar name={f.manager.name} team={f.manager.teamName} photo={f.manager.photo} color={f.manager.color} size="sm" />
+                  {i === 0 ? (
+                    <Flame className="h-5 w-5 text-[#ff8a3d]" aria-label="الأسخن" />
+                  ) : (
+                    <span className="text-xs text-mute tnum">{num(i + 1)}</span>
+                  )}
+                </div>
+                <p className="mt-2 truncate font-semibold">{f.manager.short}</p>
+                <p className="font-display text-2xl font-bold tnum">{num(f.points)}</p>
+                <div className="mt-2 flex h-8 items-end gap-1" aria-hidden="true">
+                  {f.weeks.map((w, k) => (
+                    <span
+                      key={w.event}
+                      className="flex-1 rounded-sm"
+                      style={{ height: `${Math.max(12, Math.min(100, (w.net / 90) * 100))}%`, background: f.manager.color, opacity: 0.6 + k * 0.2 }}
+                    />
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
       ) : null}
 
       {/* Next deadline */}
-      {showDeadline && state.next ? (
+      {state.next && !live ? (
         <section aria-labelledby="deadline" className="card p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -243,7 +386,7 @@ export default async function Home() {
                 />
               </p>
             </div>
-            <Link href="/fixtures" className="inline-flex shrink-0 items-center text-sm font-medium text-gold">
+            <Link href="/fixtures" className="inline-flex shrink-0 items-center text-sm font-medium text-lime">
               المباريات
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -255,10 +398,18 @@ export default async function Home() {
       ) : null}
 
       <section className="flex flex-col items-center gap-3 pt-2 text-center">
-        <ShareButton text={whatsappText(state, gw)} />
-        <p className="text-xs text-mute">
+        <div className="flex flex-wrap justify-center gap-2">
+          <ShareButton text={whatsappText(state, gw)} />
+          <Link
+            href="/compare"
+            className="inline-flex h-11 items-center rounded-full border border-line-strong px-5 text-sm font-semibold text-ink"
+          >
+            قارن بين اثنين
+          </Link>
+        </div>
+        <p className="max-w-md text-xs leading-6 text-mute">
           البيانات من موقع الفانتازي الرسمي وتتحدث كل دقيقة تقريباً.
-          {state.current?.state === "live" ? ` النقاط الحية قد تتغير بعد احتساب البونص والتبديلات التلقائية.` : ""}
+          {live ? " النقاط الحية قد تتغير بعد احتساب البونص والتبديلات التلقائية." : ""}
         </p>
       </section>
     </div>

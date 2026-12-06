@@ -9,6 +9,7 @@ import { SectionTitle, Stat } from "@/components/ui";
 import { PAST_SEASONS } from "@/data/seasons";
 import { chipName, compactRank, gwLabel, num, weeks } from "@/lib/format";
 import { findManager, getGameweek, getLeagueState } from "@/lib/league";
+import { managerVerdict } from "@/lib/stories";
 
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -47,7 +48,7 @@ export default async function ManagerPage({ params }: { params: Promise<{ slug: 
           style={{ background: m.color }}
         />
         <div className="relative flex items-center gap-4">
-          <Avatar name={m.name} photo={m.photo} color={m.color} size="xl" ring />
+          <Avatar name={m.name} team={m.teamName} photo={m.photo} color={m.color} size="xl" ring />
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">{m.short}</h1>
             {m.name !== m.short ? <p className="text-sm text-soft">{m.name}</p> : null}
@@ -56,6 +57,11 @@ export default async function ManagerPage({ params }: { params: Promise<{ slug: 
               <bdi>{m.teamName}</bdi>
             </p>
           </div>
+        </div>
+        <div className="relative mt-4 space-y-1 text-[15px] leading-7 text-ink/90">
+          {managerVerdict(m, state).map((line) => (
+            <p key={line}>{line}</p>
+          ))}
         </div>
         <div className="relative mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <Stat label="المركز" value={`${num(m.rank)} من ${num(state.managers.length)}`} note={m.gapToLeader ? `خلف المتصدر بـ${num(m.gapToLeader)}` : "المتصدر"} />

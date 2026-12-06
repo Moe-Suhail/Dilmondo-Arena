@@ -22,7 +22,7 @@ export function SiteNav() {
   const pathname = usePathname();
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-line bg-night/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-line bg-night/70 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5" aria-label="ديلموندو، الصفحة الرئيسية">
             <Image src="/images/logo-192.png" alt="" width={34} height={34} className="rounded-lg" priority />
@@ -38,7 +38,7 @@ export function SiteNav() {
                       href={l.href}
                       aria-current={active ? "page" : undefined}
                       className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                        active ? "bg-gold text-night" : "text-soft hover:text-ink"
+                        active ? "bg-lime text-night" : "text-soft hover:text-ink"
                       }`}
                     >
                       {l.label}
@@ -66,7 +66,7 @@ export function SiteNav() {
                   href={l.href}
                   aria-current={active ? "page" : undefined}
                   className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium ${
-                    active ? "text-gold" : "text-mute"
+                    active ? "text-lime" : "text-mute"
                   }`}
                 >
                   <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" />

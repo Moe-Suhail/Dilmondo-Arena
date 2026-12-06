@@ -221,6 +221,7 @@ export interface PickView {
   id: number;
   name: string;
   team: string;
+  teamCode: number;
   position: number; // 1 GK, 2 DEF, 3 MID, 4 FWD
   points: number; // raw, before captaincy
   scored: number; // after multiplier
@@ -250,7 +251,7 @@ export interface GwEntryView {
 export interface GwView {
   event: EventInfo;
   entries: GwEntryView[];
-  topPlayer: { name: string; points: number } | null;
+  topPlayer: { name: string; points: number; code: number; teamCode: number; team: string } | null;
 }
 
 export async function getGameweek(state: LeagueState, eventId: number): Promise<GwView | null> {
@@ -278,6 +279,7 @@ export async function getGameweek(state: LeagueState, eventId: number): Promise<
       id: pick.element,
       name: el?.web_name ?? `#${pick.element}`,
       team: teams.get(el?.team ?? 0)?.short_name ?? "",
+      teamCode: teams.get(el?.team ?? 0)?.code ?? 0,
       position: el?.element_type ?? 3,
       points,
       scored: points * pick.multiplier,
@@ -321,7 +323,16 @@ export async function getGameweek(state: LeagueState, eventId: number): Promise<
   return {
     event,
     entries,
-    topPlayer: top && live[top.id] ? { name: top.web_name, points: live[top.id].p } : null,
+    topPlayer:
+      top && live[top.id]
+        ? {
+            name: top.web_name,
+            points: live[top.id].p,
+            code: top.code,
+            teamCode: teams.get(top.team)?.code ?? 0,
+            team: teams.get(top.team)?.short_name ?? "",
+          }
+        : null,
   };
 }
 
