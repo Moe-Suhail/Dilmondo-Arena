@@ -112,7 +112,7 @@ export default async function ManagerPage({ params }: { params: Promise<{ slug: 
       </section>
 
       <section>
-        <SectionTitle title="الشيبس" />
+        <SectionTitle title="الميزات" sub="الأدوات الخاصة اللي استخدمها، وكل نص موسم بتتجدد" />
         <div className="card p-4">
           {m.chips.length ? (
             <ul className="flex flex-wrap gap-2">

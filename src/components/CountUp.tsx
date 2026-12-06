@@ -33,8 +33,9 @@ export function CountUp({ value, duration = 1100, className }: { value: number; 
   }, [value, duration]);
 
   return (
-    <span ref={ref} className={className} aria-label={nf.format(value)}>
+    <span ref={ref} className={className}>
       <span aria-hidden="true">{nf.format(shown)}</span>
+      <span className="sr-only">{nf.format(value)}</span>
     </span>
   );
 }

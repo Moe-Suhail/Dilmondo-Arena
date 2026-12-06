@@ -47,8 +47,8 @@ export default async function TablePage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {ms.map((m) => (
-                <tr key={m.entry} className="transition-colors hover:bg-white/[0.03]">
+              {ms.map((m, i) => (
+                <tr key={m.entry} className="rise transition-colors hover:bg-white/[0.03]" style={{ "--i": i } as React.CSSProperties}>
                   <td className="py-3 pe-1 ps-3">
                     <div className="flex items-center gap-1">
                       <span className="w-4 text-center font-display font-semibold tnum">{num(m.rank)}</span>
@@ -59,7 +59,7 @@ export default async function TablePage() {
                     <Link href={`/managers/${m.slug}`} className="flex items-center gap-2.5">
                       <Avatar name={m.name} team={m.teamName} photo={m.photo} color={m.color} size="sm" />
                       <span className="min-w-0">
-                        <span className="block truncate font-semibold">{m.short}</span>
+                        <span className="block font-semibold leading-tight">{m.short}</span>
                         <bdi className="block truncate text-xs text-mute">{m.teamName}</bdi>
                         <span className="chip mt-1 bg-white/[0.06] text-[11px] text-gold-soft">{roastTag(m, state.managers)}</span>
                       </span>
@@ -132,13 +132,13 @@ export default async function TablePage() {
                   </div>
                 </dl>
                 <p className="mt-3 border-t border-line pt-2.5 text-xs text-mute">
-                  باقي له: <span className="text-soft">{left.length ? left.map((c) => chipName(c)).join("، ") : "لا شيء"}</span>
+                  الميزات الباقية: <span className="text-soft">{left.length ? left.map((c) => chipName(c)).join("، ") : "لا شيء"}</span>
                 </p>
               </li>
             );
           })}
         </ul>
-        <p className="mt-2 text-xs text-mute">الشيبس المتبقية محسوبة لنصف الموسم الحالي، لأن الفانتازي يجدد الشيبس بعد الجولة ١٩.</p>
+        <p className="mt-2 text-xs text-mute">الميزات المتبقية محسوبة لنص الموسم الحالي، لأن الفانتازي بيجددها بعد الجولة ١٩.</p>
       </section>
     </div>
   );

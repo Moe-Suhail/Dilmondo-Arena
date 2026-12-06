@@ -46,10 +46,10 @@ export function gwLabel(id: number) {
 }
 
 export const CHIP_NAMES: Record<string, string> = {
-  wildcard: "وايلد كارد",
-  freehit: "فري هيت",
-  bboost: "بنش بوست",
-  "3xc": "كابتن ×٣",
+  wildcard: "تغيير الفريق كله",
+  freehit: "فريق لجولة واحدة",
+  bboost: "الدكة تلعب",
+  "3xc": "الكابتن ×٣",
   manager: "المدرب",
 };
 

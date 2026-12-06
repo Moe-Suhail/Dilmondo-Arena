@@ -1,5 +1,5 @@
 import { RemoteImg } from "@/components/RemoteImg";
-import { badgeUrl, playerPhotoUrl, shirtUrl } from "@/lib/media";
+import { badgeUrl, playerPhotoHdUrl, playerPhotoUrl, shirtUrl } from "@/lib/media";
 
 export function Badge({ code, short, size = 28 }: { code: number; short: string; size?: number }) {
   return (
@@ -39,6 +39,8 @@ export function Shirt({ code, gk, short, size = 44 }: { code: number; gk?: boole
   );
 }
 
-export function PlayerPhoto({ code, className, eager }: { code: number; className?: string; eager?: boolean }) {
-  return <RemoteImg src={playerPhotoUrl(code)} width={220} height={280} className={className} eager={eager} />;
+export function PlayerPhoto({ code, className, eager, hd }: { code: number; className?: string; eager?: boolean; hd?: boolean }) {
+  const small = <RemoteImg src={playerPhotoUrl(code)} width={220} height={280} className={className} eager={eager} />;
+  if (!hd) return small;
+  return <RemoteImg src={playerPhotoHdUrl(code)} width={500} height={500} className={className} eager={eager} fallback={small} />;
 }

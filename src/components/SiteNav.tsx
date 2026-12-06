@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Trophy } from "@/components/Trophy";
 import { CalendarDays, Crown, Home, ListOrdered, Zap } from "lucide-react";
 
 const LINKS = [
@@ -27,6 +28,7 @@ export function SiteNav() {
           <Link href="/" className="flex items-center gap-2.5" aria-label="ديلموندو، الصفحة الرئيسية">
             <Image src="/images/logo-192.png" alt="" width={34} height={34} className="rounded-lg" priority />
             <span className="font-display text-lg font-bold tracking-tight">ديلموندو</span>
+            <Trophy size={26} />
           </Link>
           <nav aria-label="الأقسام" className="hidden md:block">
             <ul className="flex items-center gap-1">

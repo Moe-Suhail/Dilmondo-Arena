@@ -124,9 +124,8 @@ export default async function GameweekPage({ params }: { params: Promise<{ id: s
                     <span className="w-5 text-center font-display font-semibold text-soft tnum">{num(e.rankInGw)}</span>
                     <Avatar name={e.manager.name} team={e.manager.teamName} photo={e.manager.photo} color={e.manager.color} size="md" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">
-                        {e.manager.short} <bdi className="text-xs font-normal text-mute">{e.manager.teamName}</bdi>
-                      </span>
+                      <span className="block font-semibold">{e.manager.short}</span>
+                      <bdi className="block truncate text-xs text-mute">{e.manager.teamName}</bdi>
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-mute">
                         {e.captain ? (
                           <span>

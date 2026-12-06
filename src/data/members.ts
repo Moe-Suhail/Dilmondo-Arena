@@ -28,6 +28,7 @@ export const MEMBERS: MemberProfile[] = [
     name: "محمد جلال",
     short: "محمد جلال",
     color: "#4cc3ff",
+    photo: "/people/mohamed-galal.jpg",
     fplNames: ["mohamed adil j"],
   },
   {
@@ -35,6 +36,7 @@ export const MEMBERS: MemberProfile[] = [
     name: "جمال عبد الرحمن",
     short: "جمال",
     color: "#3ddc97",
+    photo: "/people/gamal.jpg",
     fplNames: ["gamalelden a m ahmed"],
   },
   {
@@ -49,6 +51,7 @@ export const MEMBERS: MemberProfile[] = [
     name: "محمد سيف",
     short: "محمد سيف",
     color: "#ff8a5c",
+    photo: "/people/mohamed-saif.jpg",
     fplNames: ["hamada saif"],
   },
   {

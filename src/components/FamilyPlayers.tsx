@@ -6,7 +6,7 @@ import { num } from "@/lib/format";
 export function PlayerStrip({ items, live, emptyText }: { items: OwnedPlayer[]; live: boolean; emptyText: string }) {
   if (!items.length) return <p className="card p-4 text-sm text-mute">{emptyText}</p>;
   return (
-    <ul className="scroll-x -mx-4 flex gap-3 px-4 pb-1">
+    <ul tabIndex={0} className="scroll-x -mx-4 flex gap-3 px-4 pb-1">
       {items.map((o, i) => (
         <li
           key={o.player.id}
@@ -44,7 +44,7 @@ export function PlayerStrip({ items, live, emptyText }: { items: OwnedPlayer[]; 
                 </span>
               ))}
             </div>
-            <p className="mt-1 truncate text-[11px] text-mute">{o.owners.map((m) => m.short).join("، ")}</p>
+            <p className="mt-1 text-[11px] leading-4 text-mute">{o.owners.map((m) => m.short).join("، ")}</p>
           </div>
         </li>
       ))}

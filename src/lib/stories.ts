@@ -72,10 +72,10 @@ export function gwLine(e: GwEntryView, gw: GwView): string {
   const best = gw.entries[0];
   const worst = gw.entries.at(-1);
   const cap = e.captain;
-  if (e.chip === "bboost" && !live && e.benchPoints <= 4) return `شغّل البنش بوست والدكة جابت ${num(e.benchPoints)}. استثمار عظيم.`;
+  if (e.chip === "bboost" && !live && e.benchPoints <= 4) return `خلّى الدكة تلعب، والدكة جابت ${num(e.benchPoints)}. استثمار عظيم.`;
   if (e.chip === "3xc" && cap && !live && cap.points <= 3) return `كابتن ×٣ على ${iso(cap.name)} وجاب ${num(cap.scored)}. التوكّل كويس برضو.`;
-  if (e.chip === "freehit" && !live) return e === best ? "فري هيت ونجحت. المرة دي بس." : "لعب فري هيت، والنتيجة بتتكلم براها.";
-  if (e.chip === "wildcard") return "قلب الفريق كله بالوايلد كارد. نشوف.";
+  if (e.chip === "freehit" && !live) return e === best ? "عمل فريق لجولة واحدة ونجح. المرة دي بس." : "عمل فريق لجولة واحدة، والنتيجة بتتكلم براها.";
+  if (e.chip === "wildcard") return "غيّر الفريق كله مرة واحدة. نشوف.";
   if (e.cost >= 8) return `دفع ${num(e.cost)} نقاط تبديلات. الفانتازي ما فيها تقسيط.`;
   if (cap && !live && cap.points <= 2) return `الكابتن ${iso(cap.name)} كان في مهمة رسمية برّه الملعب.`;
   if (e === best && !live && gw.entries.length > 1) return "أعلى نتيجة في الجولة. خلّوه يتكلم الأسبوع ده.";
@@ -203,4 +203,31 @@ export function managerVerdict(m: Manager, state: LeagueState): string[] {
 
 function gwName(id: number): string {
   return `الجولة ${num(id)}`;
+}
+
+/** Short items for the breaking-news strip on the home page. */
+export function breakingNews(state: LeagueState, gw: GwView | null): string[] {
+  const out: string[] = [];
+  const ms = state.managers;
+  if (!ms.length) return out;
+
+  if (gw?.entries.length) {
+    const best = gw.entries[0];
+    const worst = gw.entries.at(-1)!;
+    const live = gw.event.state === "live";
+    out.push(`${best.manager.short} ${live ? "فوق في الجولة لحدي هسي" : "ملك الجولة"} بـ${num(best.net)} نقطة`);
+    if (worst !== best) out.push(`${worst.manager.short} جاب ${num(worst.net)} بس. مصادر قريبة بتقول إنه قافل النت`);
+    const capFlop = gw.entries.find((e) => e.captain && !live && e.captain.points <= 2);
+    if (capFlop) out.push(`كابتن ${capFlop.manager.short} ${iso(capFlop.captain!.name)} ما ظهر. البحث جاري`);
+    const bench = [...gw.entries].sort((a, b) => b.benchPoints - a.benchPoints)[0];
+    if (bench.benchPoints >= 8) out.push(`${num(bench.benchPoints)} نقطة قاعدة في دكة ${bench.manager.short}`);
+    for (const e of gw.entries) if (e.cost >= 8) out.push(`${e.manager.short} دفع ${num(e.cost)} نقاط تبديلات. الإدارة بتراجع القرار`);
+  }
+  const riser = ms.find((m) => m.movement >= 2);
+  if (riser) out.push(`${riser.short} طالع ${num(riser.movement)} مراكز مرة واحدة`);
+  const faller = ms.find((m) => m.movement <= -2);
+  if (faller) out.push(`${faller.short} نزل ${num(-faller.movement)} مراكز. ما في تعليق رسمي`);
+  const last = ms.at(-1)!;
+  if (ms.length > 2) out.push(`${last.short} ثابت في القاع. على الأقل في حاجة ثابتة`);
+  return out;
 }

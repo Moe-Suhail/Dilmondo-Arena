@@ -11,25 +11,37 @@ export const metadata = { title: "مواجهة" };
 
 function Picker({ all, active, other, side }: { all: Manager[]; active: Manager; other: Manager; side: "a" | "b" }) {
   return (
-    <ul className="flex flex-wrap justify-center gap-1.5">
-      {all.map((m) => {
-        const on = m.entry === active.entry;
-        const disabled = m.entry === other.entry;
-        const href = side === "a" ? `/compare?a=${m.slug}&b=${other.slug}` : `/compare?a=${other.slug}&b=${m.slug}`;
-        return (
-          <li key={m.entry}>
-            <Link
-              href={href}
-              aria-current={on ? "true" : undefined}
-              aria-label={m.short}
-              className={`block rounded-full transition ${on ? "scale-110" : disabled ? "pointer-events-none opacity-20" : "opacity-50 hover:opacity-100"}`}
-            >
-              <Avatar name={m.name} team={m.teamName} photo={m.photo} color={m.color} size="sm" ring={on} />
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <div>
+      <p className="mb-1.5 text-xs text-mute">{side === "a" ? "الأول" : "التاني"}</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {all.map((m) => {
+          const on = m.entry === active.entry;
+          const taken = m.entry === other.entry;
+          const href = side === "a" ? `/compare?a=${m.slug}&b=${other.slug}` : `/compare?a=${other.slug}&b=${m.slug}`;
+          return (
+            <li key={m.entry} className="shrink-0">
+              {taken ? (
+                <span className="flex items-center gap-1.5 rounded-full border border-line py-1 pe-3 ps-1 text-sm opacity-30">
+                  <Avatar name={m.name} team={m.teamName} photo={m.photo} color={m.color} size="sm" />
+                  {m.short}
+                </span>
+              ) : (
+                <Link
+                  href={href}
+                  scroll={false}
+                  aria-current={on ? "true" : undefined}
+                  className="flex items-center gap-1.5 rounded-full border py-1 pe-3 ps-1 text-sm transition-colors"
+                  style={on ? { borderColor: m.color, background: `${m.color}26` } : { borderColor: "rgb(255 255 255 / 0.1)" }}
+                >
+                  <Avatar name={m.name} team={m.teamName} photo={m.photo} color={m.color} size="sm" />
+                  <span className={on ? "font-semibold" : "text-soft"}>{m.short}</span>
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -53,10 +65,9 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   if (ms.length < 2) {
     return <PageTitle title="مواجهة" sub="تحتاج اثنين على الأقل في الدوري." />;
   }
-  let a = (sp.a && findManager(state, sp.a)) || ms[0];
+  const a = (sp.a && findManager(state, sp.a)) || ms[0];
   let b = (sp.b && findManager(state, sp.b)) || ms[1];
   if (a.entry === b.entry) b = ms.find((m) => m.entry !== a.entry)!;
-  if (a.rank > b.rank) [a, b] = [b, a];
 
   const gw = state.current ? await getGameweek(state, state.current.id) : null;
   const h = headToHead(a, b, gw);
@@ -91,12 +102,16 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
             <p className="mt-2 font-display text-3xl font-extrabold tnum">{num(b.total)}</p>
           </div>
         </div>
-        <div className="relative mt-4 grid grid-cols-2 gap-3">
+        <div className="relative mt-5 space-y-3 border-t border-line pt-4">
           <Picker all={ms} active={a} other={b} side="a" />
           <Picker all={ms} active={b} other={a} side="b" />
         </div>
         <p className="relative mt-4 text-center text-sm text-soft">
-          {a.total === b.total ? "متساويان في المجموع." : `${a.short} متقدم بـ${points(a.total - b.total)}.`}
+          {a.total === b.total
+            ? "نفس المجموع بالضبط. واحد فيهم بيغش."
+            : a.total > b.total
+              ? `${a.short} متقدم بـ${points(a.total - b.total)}.`
+              : `${b.short} متقدم بـ${points(b.total - a.total)}.`}
         </p>
       </section>
 
@@ -165,32 +180,32 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
       {gw && (h.shared.length || h.onlyA.length) ? (
         <section>
           <SectionTitle title={`تشكيلتهم في ${gwLabel(gw.event.id)}`} sub={`${num(h.shared.length)} لاعبين مشتركين من ١١`} />
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="card p-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="card min-w-0 p-3">
               <p className="mb-2 text-xs font-semibold" style={{ color: a.color }}>
                 عند {a.short} فقط
               </p>
-              <ul className="scroll-x flex gap-1">{h.onlyA.map((p) => <Mini key={p.id} p={p} />)}</ul>
+              <ul className="flex flex-wrap gap-1">{h.onlyA.map((p) => <Mini key={p.id} p={p} />)}</ul>
             </div>
-            <div className="card p-3">
+            <div className="card min-w-0 p-3">
               <p className="mb-2 text-xs font-semibold text-soft">عند الاثنين</p>
-              <ul className="scroll-x flex gap-1">{h.shared.map((p) => <Mini key={p.id} p={p} />)}</ul>
+              <ul className="flex flex-wrap gap-1">{h.shared.map((p) => <Mini key={p.id} p={p} />)}</ul>
             </div>
-            <div className="card p-3">
+            <div className="card min-w-0 p-3">
               <p className="mb-2 text-xs font-semibold" style={{ color: b.color }}>
                 عند {b.short} فقط
               </p>
-              <ul className="scroll-x flex gap-1">{h.onlyB.map((p) => <Mini key={p.id} p={p} />)}</ul>
+              <ul className="flex flex-wrap gap-1">{h.onlyB.map((p) => <Mini key={p.id} p={p} />)}</ul>
             </div>
           </div>
         </section>
       ) : null}
 
       <section>
-        <SectionTitle title="الشيبس" />
+        <SectionTitle title="الميزات" sub="الأدوات الخاصة اللي استخدمها كل واحد" />
         <div className="grid grid-cols-2 gap-3">
           {[a, b].map((m) => (
-            <div key={m.entry} className="card p-4">
+            <div key={m.entry} className="card min-w-0 p-4">
               <p className="mb-2 font-semibold">{m.short}</p>
               {m.chips.length ? (
                 <ul className="space-y-1 text-sm text-soft">

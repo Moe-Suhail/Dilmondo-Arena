@@ -85,7 +85,7 @@ export default async function HonoursPage() {
                     </span>
                     <Avatar name={r.member?.name ?? r.fplName} team={r.team} photo={r.member?.photo} color={r.member?.color ?? "#9aa5b8"} size="sm" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{r.member?.short ?? r.fplName}</span>
+                      <span className="block font-medium leading-tight">{r.member?.short ?? r.fplName}</span>
                       <bdi className="block truncate text-xs text-mute">{r.team}</bdi>
                     </span>
                     <span className="font-display font-semibold tnum">{num(r.total)}</span>

@@ -40,9 +40,9 @@ export function PageTitle({ title, sub }: { title: string; sub?: React.ReactNode
 export function Stat({ label, value, note }: { label: string; value: React.ReactNode; note?: React.ReactNode }) {
   return (
     <div className="min-w-0 rounded-2xl bg-night/50 px-3 py-2.5">
-      <div className="truncate text-xs text-mute">{label}</div>
+      <div className="text-xs leading-5 text-mute">{label}</div>
       <div className="font-display text-xl font-semibold tnum">{value}</div>
-      {note ? <div className="truncate text-xs text-soft">{note}</div> : null}
+      {note ? <div className="text-xs leading-5 text-soft">{note}</div> : null}
     </div>
   );
 }

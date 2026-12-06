@@ -6,6 +6,7 @@ import "@fontsource/ibm-plex-sans-arabic/700.css";
 import "@fontsource-variable/alexandria";
 import "./globals.css";
 
+import { Reveal } from "@/components/Reveal";
 import { SiteNav } from "@/components/SiteNav";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dilmondo.moadil.com";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <div className="floodlights" aria-hidden="true" />
         <SiteNav />
+        <Reveal />
         <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-4 sm:px-6 md:pb-16">{children}</main>
       </body>
     </html>

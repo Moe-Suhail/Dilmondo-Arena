@@ -89,7 +89,7 @@ export default async function FixturesPage({ params }: { params: Promise<{ id: s
                       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                         <span className="flex min-w-0 items-center gap-2">
                           <Badge code={home?.code ?? 0} short={home?.short_name ?? ""} size={30} />
-                          <span className="truncate font-semibold">{teamAr(home?.short_name ?? "", home?.name)}</span>
+                          <span className="font-semibold leading-tight">{teamAr(home?.short_name ?? "", home?.name)}</span>
                         </span>
                         <span className="flex w-24 flex-col items-center">
                           {started ? (
@@ -115,7 +115,7 @@ export default async function FixturesPage({ params }: { params: Promise<{ id: s
                           ) : null}
                         </span>
                         <span className="flex min-w-0 items-center justify-end gap-2">
-                          <span className="truncate text-left font-semibold">{teamAr(away?.short_name ?? "", away?.name)}</span>
+                          <span className="text-left font-semibold leading-tight">{teamAr(away?.short_name ?? "", away?.name)}</span>
                           <Badge code={away?.code ?? 0} short={away?.short_name ?? ""} size={30} />
                         </span>
                       </div>

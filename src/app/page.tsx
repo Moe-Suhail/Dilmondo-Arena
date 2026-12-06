@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ChevronLeft, Crown, Flame } from "lucide-react";
+import { CalendarDays, ChevronLeft, Crown, Flame, Lightbulb, TrendingUp } from "lucide-react";
+import { Trophy } from "@/components/Trophy";
 
 import { Badge, PlayerPhoto } from "@/components/Art";
 import { Avatar } from "@/components/Avatar";
@@ -13,7 +14,8 @@ import { SectionTitle } from "@/components/ui";
 import { chipName, gwLabel, num, teamAr } from "@/lib/format";
 import { captaincy, form } from "@/lib/insights";
 import { getGameweek, getLeagueState, type LeagueState } from "@/lib/league";
-import { gwHighlights, headline, roastTag, whatsappText } from "@/lib/stories";
+import { breakingNews, gwHighlights, headline, roastTag, whatsappText } from "@/lib/stories";
+import { Breaking, Confetti } from "@/components/Hype";
 
 function vars(i: number) {
   return { "--i": i } as React.CSSProperties;
@@ -91,7 +93,7 @@ export default async function Home() {
               <li key={m.entry} className="card rise flex items-center gap-3 p-3" style={vars(i)}>
                 <Avatar name={m.name} team={m.teamName} photo={m.photo} color={m.color} size="md" />
                 <span className="min-w-0">
-                  <span className="block truncate font-semibold">{m.short}</span>
+                  <span className="block font-semibold leading-tight">{m.short}</span>
                   <bdi className="block truncate text-xs text-mute">{m.teamName}</bdi>
                 </span>
               </li>
@@ -119,76 +121,106 @@ export default async function Home() {
     <div className="space-y-9">
       {/* Leader */}
       {leader ? (
-        <section aria-labelledby="leader" className="card rise relative overflow-hidden">
+        <section aria-labelledby="leader" className="hero sheen rise relative overflow-hidden rounded-[28px]">
           <div
             aria-hidden="true"
             className="absolute inset-0"
             style={{
-              background: `radial-gradient(120% 90% at 100% 0%, ${leader.color}40, transparent 55%), radial-gradient(80% 80% at 0% 100%, rgb(0 255 135 / 0.12), transparent 60%)`,
+              background: `radial-gradient(90% 60% at 100% 0%, ${leader.color}55, transparent 60%), radial-gradient(70% 60% at 0% 40%, rgb(140 60 255 / 0.35), transparent 70%), linear-gradient(160deg, #2a1660, #150b33 60%, #0f0826)`,
             }}
           />
-          {leaderEntry?.captain ? (
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-2 left-0 h-[78%] opacity-90 sm:left-6 sm:h-[88%]">
-              <PlayerPhoto
-                code={leaderEntry.captain.code}
-                eager
-                className="h-full w-auto object-contain [mask-image:linear-gradient(to_top,transparent,black_35%)]"
-              />
-            </div>
-          ) : null}
+          <div aria-hidden="true" className="hero-beams" />
+          <Confetti />
 
-          <div className="relative p-5 sm:p-8">
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="font-display font-semibold text-gold-soft">{state.leagueName}</span>
-              <span className="text-mute">·</span>
+          <div className="relative p-4 sm:p-7">
+            <div className="glass mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full px-3 py-1.5 text-[13px] sm:text-sm">
+              <span className="flex items-center gap-1.5 font-display font-semibold text-gold-soft">
+                <Trophy size={18} />
+                {state.leagueName}
+              </span>
               <span className="text-soft">{gwLabel(state.current.id)}</span>
               <GwBadge state={state.current.state} />
             </div>
 
-            <div className="mt-6 flex items-center gap-4">
-              <span className="sheen rounded-full">
-                <Avatar name={leader.name} team={leader.teamName} photo={leader.photo} color={leader.color} size="xl" ring />
-              </span>
-              <div className="min-w-0">
-                <p className="flex items-center gap-1.5 text-sm font-semibold text-gold">
-                  <Crown className="h-4 w-4" aria-hidden="true" />
-                  {state.seasonEnded ? "بطل الموسم" : "في الصدارة"}
+            <div className="relative mt-3 min-h-[17.5rem] sm:min-h-[20rem]">
+              {leaderEntry?.captain ? (
+                <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-[-6%] h-full w-[62%] sm:left-0 sm:w-[50%]">
+                  <PlayerPhoto
+                    code={leaderEntry.captain.code}
+                    eager
+                    hd
+                    className="h-full w-full object-contain object-bottom [mask-image:linear-gradient(to_top,transparent,black_22%)]"
+                  />
+                </div>
+              ) : null}
+
+              <div className="relative me-auto flex w-[60%] flex-col items-start sm:w-[50%]">
+                <div className="flex w-full items-center gap-3">
+                  <span className="glow-ring shrink-0 rounded-full" style={{ "--c": leader.color } as React.CSSProperties}>
+                    <Avatar name={leader.name} team={leader.teamName} photo={leader.photo} color={leader.color} size="lg" ring />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1 text-[13px] font-semibold text-gold">
+                      <Crown className="h-4 w-4" aria-hidden="true" />
+                      {state.seasonEnded ? "بطل الموسم" : "في الصدارة"}
+                    </p>
+                    <h1 id="leader" className="font-display text-[2rem] font-extrabold leading-none sm:text-5xl">
+                      {leader.short}
+                    </h1>
+                    <bdi className="mt-1 block truncate text-[13px] text-soft">{leader.teamName}</bdi>
+                  </div>
+                </div>
+
+                <div className="glass relative mt-4 flex items-end gap-2 rounded-2xl px-4 pb-3 pt-2">
+                  <span className="twinkles" aria-hidden="true">
+                    <span className="spark" style={{ top: "-6px", insetInlineEnd: "18%" }} />
+                    <span className="spark" style={{ bottom: "30%", insetInlineEnd: "-5px", animationDelay: "1.1s" }} />
+                    <span className="spark" style={{ top: "20%", insetInlineStart: "-4px", animationDelay: "2s" }} />
+                  </span>
+                  <CountUp value={leader.total} className="font-display text-5xl font-extrabold leading-none tnum text-gradient-gold sm:text-6xl" />
+                  <span className="pb-1 text-sm text-soft">نقطة</span>
+                  <svg aria-hidden="true" viewBox="0 0 120 12" className="draw absolute -bottom-2 left-3 w-[70%]" fill="none">
+                    <path d="M2 9C40 3 80 2 118 6" stroke="#f2c14e" strokeWidth="3" strokeLinecap="round" pathLength={1} />
+                  </svg>
+                </div>
+              </div>
+
+              <div className="glass reveal relative me-auto mt-5 w-[84%] rounded-2xl p-3 text-[14px] leading-6 sm:w-[55%]" style={vars(2)}>
+                <p className="flex gap-2">
+                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+                  <span>{headline(state)}</span>
                 </p>
-                <h1 id="leader" className="font-display text-4xl font-extrabold leading-tight sm:text-5xl">
-                  {leader.short}
-                </h1>
-                <bdi className="block truncate text-sm text-soft">{leader.teamName}</bdi>
               </div>
             </div>
 
-            <div className="mt-6 flex items-end gap-3">
-              <CountUp
-                value={leader.total}
-                className="font-display text-6xl font-extrabold leading-none tnum text-gradient-gold sm:text-7xl"
-              />
-              <span className="pb-2 text-sm text-soft">نقطة</span>
-            </div>
-
-            <p className="mt-4 max-w-[17rem] text-[15px] leading-7 text-ink/90 sm:max-w-md">{headline(state)}</p>
-
-            <div className="mt-5 flex max-w-[18rem] flex-wrap gap-2 text-sm sm:max-w-none">
-              <span className="chip h-8 bg-white/10 px-3 text-ink">
-                الجولة <span className="font-display tnum">{num(leader.gwPoints)}</span>
-              </span>
-              {second ? (
-                <span className="chip h-8 bg-lime/15 px-3 text-lime">
-                  متقدم بـ<span className="font-display tnum">{num(leader.total - second.total)}</span>
+            <ul className="mt-3 grid grid-cols-3 gap-2 text-center">
+              <li className="glass reveal rounded-2xl px-1.5 py-2.5" style={vars(3)}>
+                <CalendarDays className="mx-auto h-4 w-4 text-cyan" aria-hidden="true" />
+                <p className="mt-1 font-display text-xl font-bold leading-none tnum">{num(leader.gwPoints)}</p>
+                <p className="mt-1 text-[11px] text-mute">في الجولة</p>
+              </li>
+              <li className="glass reveal rounded-2xl px-1.5 py-2.5" style={vars(4)}>
+                <TrendingUp className="mx-auto h-4 w-4 text-lime" aria-hidden="true" />
+                <p className="mt-1 font-display text-xl font-bold leading-none text-lime tnum">{second ? num(leader.total - second.total) : "–"}</p>
+                <p className="mt-1 text-[11px] text-mute">متقدم بيها</p>
+              </li>
+              <li className="glass reveal rounded-2xl px-1.5 py-2.5" style={vars(5)}>
+                <span className="mx-auto flex h-4 w-4 items-center justify-center rounded-full bg-gold text-[10px] font-black text-night" aria-hidden="true">
+                  C
                 </span>
-              ) : null}
-              {leaderEntry?.captain ? (
-                <span className="chip h-8 bg-white/10 px-3 text-ink">
-                  كابتنه <bdi>{leaderEntry.captain.name}</bdi>
-                </span>
-              ) : null}
-            </div>
+                <p className="mt-1 truncate text-[12.5px] font-semibold leading-5" dir="ltr">
+                  {leaderEntry?.captain ? leaderEntry.captain.name : "–"}
+                </p>
+                <p className="text-[11px] text-mute">
+                  كابتنه{leaderEntry?.captain && gw?.event.state !== "upcoming" ? ` · ${num(leaderEntry.captain.scored)}` : ""}
+                </p>
+              </li>
+            </ul>
           </div>
         </section>
       ) : null}
+
+      <Breaking items={breakingNews(state, gw)} />
 
       <Ticker state={state} eventId={tickerEvent} />
 
@@ -208,8 +240,8 @@ export default async function Home() {
                     <span className="w-5 text-center font-display text-sm font-bold text-soft tnum">{num(m.rank)}</span>
                     <Movement value={m.movement} />
                     <span className="min-w-0 flex-1 leading-tight">
-                      <span className="flex items-center gap-1.5">
-                        <span className="truncate font-semibold">{m.short}</span>
+                      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                        <span className="whitespace-nowrap font-semibold">{m.short}</span>
                         <span className="chip shrink-0 bg-white/[0.06] px-1.5 py-0 text-[10px] text-gold-soft">{roastTag(m, state.managers)}</span>
                       </span>
                       <bdi className="block truncate text-[11px] text-mute">{m.teamName}</bdi>
@@ -217,7 +249,7 @@ export default async function Home() {
                     <span className="text-xs text-mute tnum">
                       {m.gapToLeader ? `بفارق ${num(m.gapToLeader)}` : <span className="text-gold">القمة</span>}
                     </span>
-                    <span className="w-12 text-left font-display text-lg font-bold tnum">{num(m.total)}</span>
+                    <CountUp value={m.total} className="w-12 text-left font-display text-lg font-bold tnum" />
                   </div>
                   <div className="relative ms-[3.6rem] me-4 mt-1.5 h-8">
                     <div className="absolute inset-y-[14px] start-0 end-0 rounded-full bg-white/[0.06]" />
@@ -253,7 +285,7 @@ export default async function Home() {
                   style={{ background: "radial-gradient(90% 70% at 20% 100%, rgb(4 245 255 / 0.22), transparent 70%)" }}
                 />
                 <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 h-[92%]">
-                  <PlayerPhoto code={gw.topPlayer.code} className="h-full w-auto object-contain" />
+                  <PlayerPhoto hd code={gw.topPlayer.code} className="h-full w-auto object-contain" />
                 </div>
                 <div className="relative ms-0 w-1/2">
                   <p className="text-xs text-cyan">نجم الجولة في الدوري الإنجليزي</p>
@@ -276,7 +308,7 @@ export default async function Home() {
                   <p className="text-xs text-mute">{h.label}</p>
                   <div className="mt-2 flex items-center gap-2">
                     <Avatar name={h.manager.name} team={h.manager.teamName} photo={h.manager.photo} color={h.manager.color} size="sm" />
-                    <span className="truncate font-semibold">{h.manager.short}</span>
+                    <span className="whitespace-nowrap font-semibold">{h.manager.short}</span>
                   </div>
                   <p
                     className={`mt-2 font-display text-3xl font-extrabold tnum ${
@@ -285,7 +317,7 @@ export default async function Home() {
                   >
                     {h.value}
                   </p>
-                  <p className="truncate text-xs text-soft">
+                  <p className="text-xs leading-5 text-soft">
                     <bdi>{h.note}</bdi>
                   </p>
                 </div>
@@ -316,7 +348,7 @@ export default async function Home() {
                           </span>
                         ))}
                       </div>
-                      <p className="mt-1 truncate text-[11px] text-mute">{c.managers.map((m) => m.short).join("، ")}</p>
+                      <p className="mt-1 text-[11px] leading-4 text-mute">{c.managers.map((m) => m.short).join("، ")}</p>
                     </div>
                   </li>
                 ))}
@@ -326,7 +358,7 @@ export default async function Home() {
                   {chipsThisWeek.map((e, i) => (
                     <span key={e.manager.entry}>
                       {i ? "، " : ""}
-                      {e.manager.short} لعب <span className="text-gold-soft">{chipName(e.chip)}</span>
+                      {e.manager.short} استخدم <span className="text-gold-soft">{chipName(e.chip)}</span>
                     </span>
                   ))}
                 </p>
@@ -343,7 +375,7 @@ export default async function Home() {
           <h2 id="form" className="sr-only">
             الفورمة
           </h2>
-          <ol className="scroll-x -mx-4 flex gap-3 px-4 pb-1">
+          <ol tabIndex={0} className="scroll-x -mx-4 flex gap-3 px-4 pb-1">
             {hot.map((f, i) => (
               <li key={f.manager.entry} className="card rise w-40 shrink-0 p-3.5" style={vars(i)}>
                 <div className="flex items-center justify-between">
@@ -354,7 +386,7 @@ export default async function Home() {
                     <span className="text-xs text-mute tnum">{num(i + 1)}</span>
                   )}
                 </div>
-                <p className="mt-2 truncate font-semibold">{f.manager.short}</p>
+                <p className="mt-2 font-semibold leading-tight">{f.manager.short}</p>
                 <p className="font-display text-2xl font-bold tnum">{num(f.points)}</p>
                 <div className="mt-2 flex h-8 items-end gap-1" aria-hidden="true">
                   {f.weeks.map((w, k) => (
