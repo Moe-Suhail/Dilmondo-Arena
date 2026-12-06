@@ -142,9 +142,9 @@ export default async function Home() {
               <GwBadge state={state.current.state} />
             </div>
 
-            <div className="relative mt-3 min-h-[17.5rem] sm:min-h-[20rem]">
+            <div className="relative mt-3 min-h-[21rem] sm:min-h-[20rem]">
               {leaderEntry?.captain ? (
-                <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-[-6%] h-full w-[62%] sm:left-0 sm:w-[50%]">
+                <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-[-12%] h-[105%] w-[78%] sm:left-0 sm:h-full sm:w-[50%]">
                   <PlayerPhoto
                     code={leaderEntry.captain.code}
                     eager
@@ -185,7 +185,7 @@ export default async function Home() {
                 </div>
               </div>
 
-              <div className="glass reveal relative me-auto mt-5 w-[84%] rounded-2xl p-3 text-[14px] leading-6 sm:w-[55%]" style={vars(2)}>
+              <div className="glass reveal relative me-auto mt-5 w-[60%] rounded-2xl p-3 text-[13.5px] leading-6 sm:w-[55%]" style={vars(2)}>
                 <p className="flex gap-2">
                   <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
                   <span>{headline(state)}</span>
@@ -208,7 +208,7 @@ export default async function Home() {
                 <span className="mx-auto flex h-4 w-4 items-center justify-center rounded-full bg-gold text-[10px] font-black text-night" aria-hidden="true">
                   C
                 </span>
-                <p className="mt-1 truncate text-[12.5px] font-semibold leading-5" dir="ltr">
+                <p className="mt-1 break-all text-[12px] font-semibold leading-4" dir="ltr">
                   {leaderEntry?.captain ? leaderEntry.captain.name : "–"}
                 </p>
                 <p className="text-[11px] text-mute">
