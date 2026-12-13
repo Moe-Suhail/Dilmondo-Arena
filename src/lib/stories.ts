@@ -52,18 +52,74 @@ export function headline(state: LeagueState): string {
   return `${first.short} بعيد بـ${points(gap)}. الدوري خلص عنده، والباقين لسه ما عرفوا.`;
 }
 
+/**
+ * Candidate tags for one manager, best fit first. Judged on the table (places
+ * gained or lost, distance to the top and to the next man up) before the latest
+ * round, and the round only counts once it's finished and only against how the
+ * rest of the league did that week, never against a fixed number.
+ */
+function tagOptions(m: Manager, all: Manager[], roundDone: boolean): string[] {
+  const n = all.length;
+  const out: string[] = [];
+  const scores = all.map((x) => x.gwPoints).sort((a, b) => a - b);
+  const mid = scores.length ? (scores[(scores.length - 1) >> 1] + scores[scores.length >> 1]) / 2 : 0;
+  const topWeek = roundDone && n > 2 && m.gwPoints === scores.at(-1) && m.gwPoints - mid >= 10;
+  const lowWeek = roundDone && n > 2 && m.gwPoints === scores[0] && mid - m.gwPoints >= 12;
+  const gapUp = m.gapToNext ?? 0;
+
+  if (m.rank === 1) {
+    const second = all.find((x) => x.rank === 2);
+    const lead = second ? m.total - second.total : 0;
+    if (m.movement > 0) out.push("الصدارة الجديدة");
+    if (second && lead <= 10) out.push("الكرسي بيهتز");
+    out.push("ماسك الكأس", "فوق الكل");
+    return out;
+  }
+
+  const last = n > 2 && m.rank === n;
+
+  // Climbers and anyone breathing down the leader's neck come first.
+  if (m.movement >= 2) out.push("طالع بقوة");
+  if (m.movement >= 1 && m.gapToLeader <= 40) out.push("بيهدد الصدارة");
+  if (m.gapToLeader <= 15) out.push("على بُعد كابتن");
+  if (m.movement >= 1) out.push(last ? "بيحاول يطلع" : "طالع لفوق");
+  if (topWeek) out.push("جولة نار");
+  if (m.movement === 0 && m.gapToLeader <= 40) out.push("شامّي ريحة الصدارة");
+
+  // Bad news only for people who actually dropped or had the worst week.
+  if (last) out.push("القاع التاريخي");
+  if (m.movement <= -2) out.push("سقوط حر");
+  if (m.movement === -1) out.push("نزل درجة");
+  if (lowWeek) out.push("جولة للنسيان");
+
+  if (m.gapToLeader > 120) out.push("خارج التغطية");
+  else if (m.gapToLeader > 70) out.push("محتاج معجزة");
+  if (gapUp > 0 && gapUp <= 6) out.push("لازق في اللي قدامه");
+  out.push("ماسك مكانه", "في الزحمة", "ساكت وبيخطط");
+  return out;
+}
+
+/**
+ * Tags for the whole table at once, so two rows don't end up wearing the same
+ * one. Higher places pick first.
+ */
+export function roastTags(state: LeagueState): Map<number, string> {
+  const all = state.managers;
+  const roundDone = state.current?.state !== "live";
+  const used = new Set<string>();
+  const out = new Map<number, string>();
+  for (const m of [...all].sort((a, b) => a.rank - b.rank)) {
+    const options = tagOptions(m, all, roundDone);
+    const tag = options.find((t) => !used.has(t)) ?? options[0];
+    used.add(tag);
+    out.set(m.entry, tag);
+  }
+  return out;
+}
+
 /** A short tag for where someone stands, the way the group would put it. */
-export function roastTag(m: Manager, all: Manager[]): string {
-  if (m.rank === 1) return "ماسك الكأس";
-  if (all.length > 2 && m.rank === all.length) return "القاع التاريخي";
-  if (m.movement >= 2) return "طالع بقوة";
-  if (m.movement <= -2) return "سقوط حر";
-  if (m.gapToLeader <= 15) return "على بُعد كابتن";
-  if (m.gapToLeader > 120) return "خارج التغطية";
-  if (m.gapToLeader > 70) return "محتاج معجزة";
-  if (m.gwPoints >= 70) return "جولة نار";
-  if (m.gwPoints > 0 && m.gwPoints < 35) return "جولة للنسيان";
-  return "في الزحمة";
+export function roastTag(m: Manager, state: LeagueState): string {
+  return roastTags(state).get(m.entry) ?? "";
 }
 
 /** One line under someone's gameweek. Empty when there's nothing worth saying. */
@@ -193,7 +249,7 @@ export function managerVerdict(m: Manager, state: LeagueState): string[] {
   const worst = [...h].sort((a, b) => a.net - b.net)[0];
   const best = [...h].sort((a, b) => b.net - a.net)[0];
 
-  out.push(`${roastTag(m, state.managers)}. أحسن جولة ليه ${gwName(best.event)} بـ${num(best.net)}، وأسوأها ${gwName(worst.event)} بـ${num(worst.net)} وما حد نسيها.`);
+  out.push(`${roastTag(m, state)}. أحسن جولة ليه ${gwName(best.event)} بـ${num(best.net)}، وأسوأها ${gwName(worst.event)} بـ${num(worst.net)} وما حد نسيها.`);
   if (bench >= 40) out.push(`ساب ${num(bench)} نقطة في الدكة الموسم ده. الاحتياط عنده أحسن من فرق ناس.`);
   else if (hits >= 16) out.push(`دفع ${num(hits)} نقطة تبديلات لحدي هسي. ما بيعرف الصبر.`);
   else if (m.gwWins >= 3) out.push(`كسب ${num(m.gwWins)} جولات. بيحب الأضواء.`);
