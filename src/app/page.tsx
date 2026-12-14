@@ -242,7 +242,7 @@ export default async function Home() {
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                         <span className="whitespace-nowrap font-semibold">{m.short}</span>
-                        <span className="chip shrink-0 bg-white/[0.06] px-1.5 py-0 text-[10px] text-gold-soft">{roastTag(m, state.managers)}</span>
+                        <span className="chip shrink-0 bg-white/[0.06] px-1.5 py-0 text-[10px] text-gold-soft">{roastTag(m, state)}</span>
                       </span>
                       <bdi className="block truncate text-[11px] text-mute">{m.teamName}</bdi>
                     </span>

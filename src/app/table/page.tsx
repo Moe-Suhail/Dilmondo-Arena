@@ -61,7 +61,7 @@ export default async function TablePage() {
                       <span className="min-w-0">
                         <span className="block font-semibold leading-tight">{m.short}</span>
                         <bdi className="block truncate text-xs text-mute">{m.teamName}</bdi>
-                        <span className="chip mt-1 bg-white/[0.06] text-[11px] text-gold-soft">{roastTag(m, state.managers)}</span>
+                        <span className="chip mt-1 bg-white/[0.06] text-[11px] text-gold-soft">{roastTag(m, state)}</span>
                       </span>
                     </Link>
                   </td>
