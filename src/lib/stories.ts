@@ -70,32 +70,35 @@ function tagOptions(m: Manager, all: Manager[], roundDone: boolean): string[] {
   if (m.rank === 1) {
     const second = all.find((x) => x.rank === 2);
     const lead = second ? m.total - second.total : 0;
-    if (m.movement > 0) out.push("الصدارة الجديدة");
+    if (m.movement > 0) out.push("قعد في الكرسي");
     if (second && lead <= 10) out.push("الكرسي بيهتز");
-    out.push("ماسك الكأس", "فوق الكل");
+    out.push("ماسك الكأس", "سيد الجدول");
     return out;
   }
 
   const last = n > 2 && m.rank === n;
+  const chasing = m.movement >= 0 && m.gapToLeader <= 40;
+  const closingIn = gapUp > 0 && gapUp <= 6;
 
   // Climbers and anyone breathing down the leader's neck come first.
-  if (m.movement >= 2) out.push("طالع بقوة");
-  if (m.movement >= 1 && m.gapToLeader <= 40) out.push("بيهدد الصدارة");
+  if (m.movement >= 2) out.push("طالع زي الصاروخ");
+  if (m.movement >= 1 && m.gapToLeader <= 40) out.push("متألق وبيهدد", "عينه على الصدارة");
   if (m.gapToLeader <= 15) out.push("على بُعد كابتن");
-  if (m.movement >= 1) out.push(last ? "بيحاول يطلع" : "طالع لفوق");
-  if (topWeek) out.push("جولة نار");
-  if (m.movement === 0 && m.gapToLeader <= 40) out.push("شامّي ريحة الصدارة");
+  if (chasing && closingIn) out.push("متألق وبيهدد", "قرّب يقلبها");
+  if (chasing) out.push("عينه على الصدارة", "متألق وبيهدد", "قرّب يقلبها");
+  if (m.movement >= 1) out.push(last ? "بيحاول يطلع" : "ماشي لقدّام");
+  if (topWeek) out.push("الجولة دي حقّته");
 
   // Bad news only for people who actually dropped or had the worst week.
   if (last) out.push("القاع التاريخي");
   if (m.movement <= -2) out.push("سقوط حر");
-  if (m.movement === -1) out.push("نزل درجة");
+  if (m.movement === -1) out.push("اتزحلق شوية");
   if (lowWeek) out.push("جولة للنسيان");
 
   if (m.gapToLeader > 120) out.push("خارج التغطية");
   else if (m.gapToLeader > 70) out.push("محتاج معجزة");
-  if (gapUp > 0 && gapUp <= 6) out.push("لازق في اللي قدامه");
-  out.push("ماسك مكانه", "في الزحمة", "ساكت وبيخطط");
+  if (closingIn) out.push("قرّب يقلبها");
+  out.push("ماسك مكانه", "في الزحمة", "ساكت وبيدبّر");
   return out;
 }
 
