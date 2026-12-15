@@ -91,7 +91,7 @@ export default async function TablePage() {
       </section>
 
       <section>
-        <SectionTitle title="مسار الترتيب" sub="مركز كل واحد في الدوري بعد كل جولة" />
+        <SectionTitle title="مسار الترتيب" sub="اختار أي واحد وشوف طلعاته ونزلاته جولة بجولة" />
         <div className="card p-3 sm:p-5">
           <RankChart managers={ms} />
         </div>
