@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Crown, Medal } from "lucide-react";
+import { Crown, Medal, Trophy } from "lucide-react";
 
 import { Avatar } from "@/components/Avatar";
 import { PageTitle, SectionTitle } from "@/components/ui";
@@ -11,6 +11,17 @@ import { getLeagueState } from "@/lib/league";
 export const metadata = { title: "سجل الأبطال" };
 
 const MEDAL = ["#e2b33c", "#c9d1dc", "#d08a52"];
+
+// Champions with their winning seasons, most titles first.
+const titles = Object.values(
+  PAST_SEASONS.reduce<Record<string, { fplName: string; seasons: string[] }>>((acc, s) => {
+    const name = s.rows[0].fplName;
+    (acc[name] ??= { fplName: name, seasons: [] }).seasons.push(s.season);
+    return acc;
+  }, {}),
+)
+  .map((t) => ({ ...t, member: memberForFplName(t.fplName) }))
+  .sort((a, b) => b.seasons.length - a.seasons.length);
 
 export default async function HonoursPage() {
   const state = await getLeagueState().catch(() => null);
@@ -39,6 +50,28 @@ export default async function HonoursPage() {
           </Link>
         </section>
       ) : null}
+
+      <section aria-labelledby="titles">
+        <SectionTitle title="عدد الألقاب" />
+        <h2 id="titles" className="sr-only">
+          عدد الألقاب
+        </h2>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {titles.map((t) => (
+            <li key={t.fplName} className="card flex items-center gap-3 p-4">
+              <Avatar name={t.member?.name ?? t.fplName} photo={t.member?.photo} color={t.member?.color ?? "#e2b33c"} size="md" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold leading-tight">{t.member?.short ?? t.fplName}</span>
+                <span className="block text-xs text-mute">{t.seasons.join("، ")}</span>
+              </span>
+              <span className="flex items-center gap-1 font-display text-2xl font-bold text-gold tnum">
+                {num(t.seasons.length)}
+                <Trophy className="h-5 w-5" aria-hidden="true" />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {PAST_SEASONS.map((s) => {
         const rows = s.rows.map((r, i) => ({ ...r, rank: i + 1, member: memberForFplName(r.fplName) }));
@@ -72,6 +105,11 @@ export default async function HonoursPage() {
               <p className="relative mt-2 text-sm text-soft">
                 {num(champ.total)} نقطة، وفاز بفارق {points(margin)} عن {rows[1]?.member?.short ?? rows[1]?.fplName}
               </p>
+              {s.rebuilt ? (
+                <p className="relative mx-auto mt-2 max-w-md text-xs text-mute">
+                  جدول هذا الموسم مأخوذ من مجموع نقاط كل واحد في الفانتازي، فمن خرج من الدوري بعدها لا يظهر هنا.
+                </p>
+              ) : null}
 
               <ol className="relative mx-auto mt-6 max-w-md divide-y divide-line text-start text-sm">
                 {rows.map((r) => (
@@ -86,7 +124,7 @@ export default async function HonoursPage() {
                     <Avatar name={r.member?.name ?? r.fplName} team={r.team} photo={r.member?.photo} color={r.member?.color ?? "#9aa5b8"} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium leading-tight">{r.member?.short ?? r.fplName}</span>
-                      <bdi className="block truncate text-xs text-mute">{r.team}</bdi>
+                      {r.team ? <bdi className="block truncate text-xs text-mute">{r.team}</bdi> : null}
                     </span>
                     <span className="font-display font-semibold tnum">{num(r.total)}</span>
                   </li>
