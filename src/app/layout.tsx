@@ -20,12 +20,12 @@ export const metadata: Metadata = {
   openGraph: {
     title: "ديلموندو",
     description: "دوري العائلة في الفانتازي: الترتيب والجولات والكباتن لحظة بلحظة.",
-    images: [{ url: "/images/cover-2.jpg", width: 1344, height: 756, alt: "غلاف ديلموندو أرينا" }],
+    images: [{ url: "/images/og-cover.jpg", width: 1200, height: 675, type: "image/jpeg", alt: "غلاف ديلموندو أرينا" }],
     locale: "ar",
     siteName: "Dilmondo",
     type: "website",
   },
-  twitter: { card: "summary_large_image", images: ["/images/cover-2.jpg"] },
+  twitter: { card: "summary_large_image", images: ["/images/og-cover.jpg"] },
 };
 
 export const viewport: Viewport = {

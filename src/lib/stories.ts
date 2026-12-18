@@ -249,7 +249,8 @@ export function whatsappText(state: LeagueState, gw: GwView | null): string {
   if (gw?.entries[0]) lines.push(`${live ? "فوق في الجولة لحدي هسي" : "ملك الجولة"}: *${gw.entries[0].manager.short}* بـ${num(gw.entries[0].net)} نقطة`);
   const last = state.managers.at(-1);
   if (last && state.managers.length > 2) lines.push(`في القاع: ${last.short}`);
-  lines.push("", "التفاصيل كلها هنا:", "https://dilmondo.moadil.com");
+  // A new link each round, so WhatsApp fetches a fresh preview instead of an old cached one.
+  lines.push("", "التفاصيل كلها هنا:", `https://dilmondo.moadil.com/${cur ? `?gw=${cur.id}` : ""}`);
   return lines.join("\n");
 }
 
