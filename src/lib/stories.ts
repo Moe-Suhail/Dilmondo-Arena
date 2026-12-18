@@ -231,14 +231,25 @@ export function gwHighlights(gw: GwView): Highlight[] {
 }
 
 export function whatsappText(state: LeagueState, gw: GwView | null): string {
-  const lines = [`ترتيب ${state.leagueName}${state.current ? ` بعد الجولة ${num(state.current.id)}` : ""}:`];
+  const cur = state.current;
+  const live = cur?.state === "live";
+  const lines = [`*ترتيب ${state.leagueName}*`];
+  if (cur) lines.push(live ? `الجولة ${num(cur.id)} لسه شغالة، الأرقام بتتغير` : `بعد الجولة ${num(cur.id)}`);
+  lines.push("");
+
+  const top = state.managers[0]?.total ?? 0;
   for (const m of state.managers) {
-    lines.push(`${num(m.rank)}. ${m.short} (${m.teamName}): ${num(m.total)}، الجولة ${num(m.gwPoints)}`);
+    const move = m.movement > 0 ? `  ▲${num(m.movement)}` : m.movement < 0 ? `  ▼${num(-m.movement)}` : "";
+    const gap = m.rank === 1 ? "المتصدر" : `ورا الأول بـ${num(top - m.total)}`;
+    lines.push(`*${num(m.rank)}. ${m.short}*${move}`);
+    lines.push(`${m.teamName} · ${num(m.total)} نقطة · الجولة ${num(m.gwPoints)} · ${gap}`);
+    lines.push("");
   }
-  if (gw?.entries[0]) lines.push("", `ملك الجولة: ${gw.entries[0].manager.short} بـ${num(gw.entries[0].net)}`);
+
+  if (gw?.entries[0]) lines.push(`${live ? "فوق في الجولة لحدي هسي" : "ملك الجولة"}: *${gw.entries[0].manager.short}* بـ${num(gw.entries[0].net)} نقطة`);
   const last = state.managers.at(-1);
-  if (last && state.managers.length > 2) lines.push(`القاع التاريخي: ${last.short}`);
-  lines.push("", "https://dilmondo.moadil.com");
+  if (last && state.managers.length > 2) lines.push(`في القاع: ${last.short}`);
+  lines.push("", "التفاصيل كلها هنا:", "https://dilmondo.moadil.com");
   return lines.join("\n");
 }
 

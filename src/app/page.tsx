@@ -16,6 +16,7 @@ import { captaincy, form } from "@/lib/insights";
 import { getGameweek, getLeagueState, type LeagueState } from "@/lib/league";
 import { breakingNews, gwHighlights, headline, roastTag, whatsappText } from "@/lib/stories";
 import { Breaking, Confetti } from "@/components/Hype";
+import { Cover } from "@/components/Cover";
 
 function vars(i: number) {
   return { "--i": i } as React.CSSProperties;
@@ -66,6 +67,7 @@ export default async function Home() {
   if (!state.current) {
     return (
       <div className="space-y-8">
+        <Cover />
         <section className="card rise p-5 sm:p-7">
           <p className="font-display text-sm font-semibold text-gold-soft">{state.leagueName}</p>
           <h1 className="mt-2 font-display text-3xl font-bold">موسم {state.season} على الأبواب</h1>
@@ -119,6 +121,7 @@ export default async function Home() {
 
   return (
     <div className="space-y-9">
+      <Cover />
       {/* Leader */}
       {leader ? (
         <section aria-labelledby="leader" className="hero sheen rise relative overflow-hidden rounded-[28px]">
