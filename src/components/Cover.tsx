@@ -1,34 +1,34 @@
 import Image from "next/image";
 
 /**
- * The league's cover art as a full-width header: members up front, Premier League
- * stars behind. On wide screens the same art fills the sides, blurred.
+ * The league's cover art at the top of the home page, framed like the leader card:
+ * rounded corners, a frosted glass rim and a soft purple glow behind it.
  */
 export function Cover() {
   return (
-    <header
-      aria-label="غلاف ديلموندو أرينا"
-      className="relative -mt-4 mx-[calc(50%-50vw)] w-screen overflow-hidden"
-    >
+    <header aria-label="غلاف ديلموندو أرينا" className="relative">
       <div
         aria-hidden="true"
-        className="absolute inset-0 scale-110 bg-cover bg-center opacity-60 blur-2xl"
+        className="absolute inset-x-6 inset-y-4 -z-10 bg-cover bg-center opacity-70 blur-3xl"
         style={{ backgroundImage: "url(/images/cover.jpg)" }}
       />
-      <div className="relative mx-auto max-w-[1344px]">
-        <Image
-          src="/images/cover.jpg"
-          alt="غلاف ديلموندو أرينا: محمد جلال وجمال ومحمد طه ومحمد سيف قدام نجوم الدوري الإنجليزي وكأس الدوري"
-          width={1344}
-          height={756}
-          priority
-          sizes="(min-width: 1344px) 1344px, 100vw"
-          className="block h-auto w-full"
-        />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 hidden w-24 bg-gradient-to-r from-night/70 to-transparent xl:block" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-24 bg-gradient-to-l from-night/70 to-transparent xl:block" />
+      <div className="hero glass relative overflow-hidden rounded-[28px] p-1.5 sm:p-2">
+        <div className="relative overflow-hidden rounded-[22px]">
+          <Image
+            src="/images/cover.jpg"
+            alt="غلاف ديلموندو أرينا: محمد جلال وجمال ومحمد طه ومحمد سيف قدام نجوم الدوري الإنجليزي وكأس الدوري"
+            width={1344}
+            height={756}
+            priority
+            sizes="(min-width: 1024px) 1000px, 100vw"
+            className="block h-auto w-full"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-[22px] bg-gradient-to-b from-white/10 via-transparent to-transparent ring-1 ring-inset ring-white/15"
+          />
+        </div>
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#e9c46a] to-transparent" />
     </header>
   );
 }
