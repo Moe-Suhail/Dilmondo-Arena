@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Trophy } from "@/components/Trophy";
@@ -24,11 +23,15 @@ export function SiteNav() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-line bg-night/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="ديلموندو، الصفحة الرئيسية">
-            <Image src="/images/logo-192.png" alt="" width={34} height={34} className="rounded-lg" priority />
-            <span className="font-display text-lg font-bold tracking-tight">ديلموندو</span>
-            <Trophy size={26} />
+        <div className="relative mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link
+            href="/"
+            className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 md:static md:translate-x-0 md:translate-y-0"
+            aria-label="ديلموندو، الصفحة الرئيسية"
+          >
+            <span className="nav-flourish nav-flourish-end" aria-hidden="true" />
+            <Trophy size={44} />
+            <span className="nav-flourish" aria-hidden="true" />
           </Link>
           <nav aria-label="الأقسام" className="hidden md:block">
             <ul className="flex items-center gap-1">

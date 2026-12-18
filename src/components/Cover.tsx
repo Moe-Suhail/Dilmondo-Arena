@@ -28,7 +28,7 @@ export function Cover() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 hidden w-24 bg-gradient-to-r from-night/70 to-transparent xl:block" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 hidden w-24 bg-gradient-to-l from-night/70 to-transparent xl:block" />
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-night" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#e9c46a] to-transparent" />
     </header>
   );
 }
