@@ -14,7 +14,7 @@ import { SectionTitle } from "@/components/ui";
 import { chipName, gwLabel, num, teamAr } from "@/lib/format";
 import { captaincy, form } from "@/lib/insights";
 import { getGameweek, getLeagueState, type LeagueState } from "@/lib/league";
-import { breakingNews, gwHighlights, headline, roastTag, whatsappText } from "@/lib/stories";
+import { breakingNews, gwHighlights, headline, isTied, roastTag, whatsappText } from "@/lib/stories";
 import { Breaking, Confetti } from "@/components/Hype";
 import { Cover } from "@/components/Cover";
 
@@ -245,7 +245,7 @@ export default async function Home() {
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                         <span className="whitespace-nowrap font-semibold">{m.short}</span>
-                        <span className="chip shrink-0 bg-white/[0.06] px-1.5 py-0 text-[10px] text-gold-soft">{roastTag(m, state)}</span>
+                        <span className={`chip shrink-0 px-1.5 py-0 text-[10px] ${isTied(m, state) ? "tie-chip" : "bg-white/[0.06] text-gold-soft"}`}>{roastTag(m, state)}</span>
                       </span>
                       <bdi className="block truncate text-[11px] text-mute">{m.teamName}</bdi>
                     </span>
