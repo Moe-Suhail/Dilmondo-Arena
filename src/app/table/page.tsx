@@ -6,7 +6,7 @@ import { RankChart } from "@/components/RankChart";
 import { PageTitle, SectionTitle } from "@/components/ui";
 import { chipName, gwLabel, num } from "@/lib/format";
 import { getLeagueState } from "@/lib/league";
-import { roastTag } from "@/lib/stories";
+import { isTied, roastTag } from "@/lib/stories";
 
 export const metadata = { title: "الترتيب" };
 
@@ -61,7 +61,7 @@ export default async function TablePage() {
                       <span className="min-w-0">
                         <span className="block font-semibold leading-tight">{m.short}</span>
                         <bdi className="block truncate text-xs text-mute">{m.teamName}</bdi>
-                        <span className="chip mt-1 bg-white/[0.06] text-[11px] text-gold-soft">{roastTag(m, state)}</span>
+                        <span className={`chip mt-1 text-[11px] ${isTied(m, state) ? "tie-chip" : "bg-white/[0.06] text-gold-soft"}`}>{roastTag(m, state)}</span>
                       </span>
                     </Link>
                   </td>

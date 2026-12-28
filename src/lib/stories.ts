@@ -106,12 +106,45 @@ function tagOptions(m: Manager, all: Manager[], roundDone: boolean): string[] {
  * Tags for the whole table at once, so two rows don't end up wearing the same
  * one. Higher places pick first.
  */
+/** Managers who share their points total with someone else, grouped by total. */
+export function tiedGroups(state: LeagueState): Manager[][] {
+  const byTotal = new Map<number, Manager[]>();
+  for (const m of state.managers) byTotal.set(m.total, [...(byTotal.get(m.total) ?? []), m]);
+  return [...byTotal.values()].filter((g) => g.length > 1);
+}
+
+/** True when this manager is level on points with at least one other. */
+export function isTied(m: Manager, state: LeagueState): boolean {
+  return tiedGroups(state).some((g) => g.includes(m));
+}
+
+const COUNT_WORD: Record<number, string> = { 3: "التلاتة", 4: "الأربعة", 5: "الخمسة" };
+
+/** One caption shared by everyone in a tie, so the rows read as one fight. */
+function tieTag(group: Manager[], n: number): string {
+  const ranks = group.map((m) => m.rank);
+  if (Math.min(...ranks) === 1) return "الصدارة مقسومة";
+  if (n > 2 && Math.max(...ranks) === n) return "القاع بالشراكة";
+  if (group.length === 2) return "راس براس";
+  return COUNT_WORD[group.length] ? `معركة ${COUNT_WORD[group.length]}` : "الكل في نفس النقطة";
+}
+
+/**
+ * Tags for the whole table at once, so two rows don't end up wearing the same
+ * one. Higher places pick first. Managers level on points share one tie tag.
+ */
 export function roastTags(state: LeagueState): Map<number, string> {
   const all = state.managers;
   const roundDone = state.current?.state !== "live";
   const used = new Set<string>();
   const out = new Map<number, string>();
+  for (const g of tiedGroups(state)) {
+    const tag = tieTag(g, all.length);
+    used.add(tag);
+    for (const m of g) out.set(m.entry, tag);
+  }
   for (const m of [...all].sort((a, b) => a.rank - b.rank)) {
+    if (out.has(m.entry)) continue;
     const options = tagOptions(m, all, roundDone);
     const tag = options.find((t) => !used.has(t)) ?? options[0];
     used.add(tag);
@@ -293,6 +326,10 @@ export function breakingNews(state: LeagueState, gw: GwView | null): string[] {
     const bench = [...gw.entries].sort((a, b) => b.benchPoints - a.benchPoints)[0];
     if (bench.benchPoints >= 8) out.push(`${num(bench.benchPoints)} نقطة قاعدة في دكة ${bench.manager.short}`);
     for (const e of gw.entries) if (e.cost >= 8) out.push(`${e.manager.short} دفع ${num(e.cost)} نقاط تبديلات. الإدارة بتراجع القرار`);
+  }
+  for (const g of tiedGroups(state)) {
+    const who = g.map((m) => m.short).join(" و");
+    out.push(`${who} متعادلين على ${num(g[0].total)} نقطة. الجولة الجاية بتفرز الكيمان`);
   }
   const riser = ms.find((m) => m.movement >= 2);
   if (riser) out.push(`${riser.short} طالع ${num(riser.movement)} مراكز مرة واحدة`);
